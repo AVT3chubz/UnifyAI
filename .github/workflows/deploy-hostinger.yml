@@ -1,0 +1,23 @@
+name: Deploy UnifyAI to Hostinger
+
+on:
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    name: Update Hostinger index.html
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Get latest UnifyAI code
+        uses: actions/checkout@v4
+
+      - name: Upload index.html to Hostinger
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.HOSTINGER_HOST }}
+          username: ${{ secrets.HOSTINGER_USER }}
+          password: ${{ secrets.HOSTINGER_PASSWORD }}
+          source: "index.html"
+          target: "public_html/"
+          overwrite: true
