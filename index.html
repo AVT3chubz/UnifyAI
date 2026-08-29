@@ -1,0 +1,8786 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>UnifyAI — Compare AI models. Get one clear answer.</title>
+
+<meta
+  name="description"
+  content="Compare ChatGPT, Claude, Gemini and Perplexity in one research workspace. UnifyAI consolidates the strongest ideas into one clear answer while keeping every original response available."
+>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link
+  href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap"
+  rel="stylesheet"
+>
+
+<style>
+/* =========================================================
+   ROOT
+   ========================================================= */
+
+:root {
+  color-scheme: dark;
+
+  --bg: #070a12;
+  --bg-2: #0b0f19;
+
+  --panel: #101522;
+  --panel-2: #151c2c;
+  --panel-hover: #1a2540;
+
+  --border: #26324d;
+  --border-bright: #5874c9;
+
+  --white: #ffffff;
+
+  --heading: #8da5ff;
+  --heading-bright: #a9baff;
+
+  --text-blue: #bac8ff;
+  --text-blue-2: #9fb3ff;
+  --text-blue-3: #829cff;
+
+  --primary: #8da5ff;
+  --primary-hover: #b6c4ff;
+
+  --green: #57e6b0;
+  --orange: #ffad7d;
+  --gemini: #8baaff;
+  --cyan: #62dbea;
+
+  --danger: #ff8585;
+
+  --max: 1160px;
+
+  --shadow:
+    0 22px 60px rgba(0, 0, 0, 0.35);
+}
+
+/* =========================================================
+   HARD BACKGROUND FIX
+   Prevent external CSS from making the page white
+   ========================================================= */
+
+html,
+body {
+  margin: 0 !important;
+
+  width: 100% !important;
+  min-height: 100% !important;
+
+  background-color: var(--bg) !important;
+  background: var(--bg) !important;
+
+  color: var(--white) !important;
+}
+
+body {
+  min-height: 100vh !important;
+
+  font-family:
+    "IBM Plex Sans",
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif !important;
+
+  font-size: 16px;
+  line-height: 1.65;
+
+  overflow-x: hidden;
+
+  -webkit-font-smoothing: antialiased;
+}
+
+body::before {
+  content: "";
+
+  position: fixed;
+  inset: 0;
+
+  z-index: -10;
+
+  pointer-events: none;
+
+  background:
+    radial-gradient(
+      800px 480px at 50% -160px,
+      rgba(98, 126, 255, 0.17),
+      transparent 70%
+    ),
+    radial-gradient(
+      650px 400px at 100% 55%,
+      rgba(82, 119, 255, 0.08),
+      transparent 75%
+    ),
+    #070a12 !important;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+button,
+textarea,
+select {
+  font: inherit;
+}
+
+button {
+  color: inherit;
+}
+
+p {
+  margin: 0;
+}
+
+a {
+  color: inherit;
+}
+
+::selection {
+  color: #060913;
+  background: var(--primary);
+}
+
+:focus-visible {
+  outline: 3px solid rgba(141, 165, 255, 0.8);
+  outline-offset: 3px;
+}
+
+/* =========================================================
+   FORCE IMPORTANT HEADINGS BLUE
+   ========================================================= */
+
+h1,
+h2,
+h3,
+.hero h1,
+.section h2,
+.console h2,
+.closer h2,
+.combined-title {
+  color: var(--heading) !important;
+  -webkit-text-fill-color: var(--heading) !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+
+h1 {
+  margin: 0;
+
+  font-size: clamp(44px, 7vw, 78px);
+  line-height: 1.02;
+  letter-spacing: -0.045em;
+  font-weight: 700;
+}
+
+h2 {
+  margin: 0;
+
+  font-size: clamp(30px, 4vw, 45px);
+  line-height: 1.13;
+  letter-spacing: -0.035em;
+  font-weight: 700;
+}
+
+h3 {
+  margin: 0;
+
+  color: #a8b9ff !important;
+  -webkit-text-fill-color: #a8b9ff !important;
+
+  font-size: 19px;
+  line-height: 1.4;
+}
+
+/* =========================================================
+   BACKGROUND DECORATION
+   ========================================================= */
+
+.bg-grid {
+  position: fixed;
+  inset: 0;
+
+  z-index: -5;
+
+  pointer-events: none;
+
+  background-image:
+    linear-gradient(
+      rgba(141, 165, 255, 0.022) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      90deg,
+      rgba(141, 165, 255, 0.022) 1px,
+      transparent 1px
+    );
+
+  background-size: 70px 70px;
+
+  mask-image:
+    linear-gradient(
+      to bottom,
+      #000,
+      transparent 80%
+    );
+}
+
+/* =========================================================
+   COMMON
+   ========================================================= */
+
+.container {
+  width: min(
+    var(--max),
+    calc(100% - 40px)
+  );
+
+  margin-inline: auto;
+}
+
+.view {
+  display: none;
+
+  min-height: 100vh;
+
+  background: transparent !important;
+}
+
+.view.active {
+  display: block;
+
+  animation: viewIn 0.32s ease both;
+}
+
+@keyframes viewIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+
+  color: #9fb3ff !important;
+
+  font-family:
+    "IBM Plex Mono",
+    monospace;
+
+  font-size: 12px;
+  font-weight: 600;
+
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.eyebrow::before {
+  content: "";
+
+  width: 7px;
+  height: 7px;
+
+  flex: 0 0 7px;
+
+  border-radius: 50%;
+
+  background: var(--primary);
+
+  box-shadow:
+    0 0 11px rgba(141, 165, 255, 0.9);
+}
+
+/* =========================================================
+   NAV
+   ========================================================= */
+
+.nav {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+
+  min-height: 70px;
+
+  display: flex;
+  align-items: center;
+
+  background:
+    rgba(7, 10, 18, 0.92) !important;
+
+  border-bottom:
+    1px solid var(--border);
+
+  backdrop-filter: blur(18px);
+}
+
+.nav-inner {
+  width: min(
+    var(--max),
+    calc(100% - 40px)
+  );
+
+  margin-inline: auto;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 20px;
+}
+
+.brand {
+  border: 0;
+  padding: 6px 0;
+
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  background: transparent;
+
+  cursor: pointer;
+}
+
+.brand-icon {
+  width: 32px;
+  height: 32px;
+
+  display: grid;
+  place-items: center;
+
+  border-radius: 9px;
+
+  color: #080b13;
+
+  background:
+    linear-gradient(
+      145deg,
+      #d0d9ff,
+      #809bff
+    );
+
+  font-weight: 800;
+
+  box-shadow:
+    0 5px 20px rgba(94, 126, 255, 0.28);
+}
+
+.brand-name {
+  color: #ffffff !important;
+
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.brand-name span {
+  color: var(--heading) !important;
+}
+
+.nav-right {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.nav-link {
+  min-height: 42px;
+
+  display: flex;
+  align-items: center;
+
+  padding: 8px 13px;
+
+  border-radius: 8px;
+
+  color: var(--text-blue) !important;
+
+  text-decoration: none;
+
+  font-size: 14px;
+  font-weight: 500;
+
+  transition:
+    background .15s,
+    color .15s;
+}
+
+.nav-link:hover {
+  color: #ffffff !important;
+
+  background:
+    rgba(141, 165, 255, 0.13);
+}
+
+/* =========================================================
+   BUTTONS
+   ========================================================= */
+
+.btn {
+  min-height: 44px;
+
+  border: 1px solid transparent;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 8px;
+
+  padding: 10px 18px;
+
+  border-radius: 9px;
+
+  cursor: pointer;
+
+  font-size: 14px;
+  font-weight: 600;
+
+  text-decoration: none;
+
+  transition:
+    background .16s,
+    color .16s,
+    border-color .16s,
+    transform .12s,
+    box-shadow .16s;
+}
+
+.btn-primary {
+  color: #080b13 !important;
+
+  background:
+    linear-gradient(
+      180deg,
+      #b7c5ff,
+      #8da5ff
+    );
+
+  border-color: #9cb0ff;
+
+  box-shadow:
+    0 8px 28px
+    rgba(100, 130, 255, 0.24);
+}
+
+.btn-primary:hover {
+  color: #05070c !important;
+
+  background:
+    linear-gradient(
+      180deg,
+      #e0e5ff,
+      #b6c5ff
+    );
+
+  border-color: #ccd6ff;
+
+  transform: translateY(-1px);
+
+  box-shadow:
+    0 11px 32px
+    rgba(100, 130, 255, 0.32);
+}
+
+.btn-ghost {
+  color: #b8c7ff !important;
+
+  background: #121827;
+
+  border-color: #3d4f80;
+}
+
+.btn-ghost:hover {
+  color: #ffffff !important;
+
+  background: #1d2944;
+
+  border-color: var(--primary);
+}
+
+.btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+  transform: none;
+}
+
+.arrow {
+  transition: transform .16s;
+}
+
+.btn:hover .arrow {
+  transform: translateX(3px);
+}
+
+/* =========================================================
+   HERO
+   ========================================================= */
+
+.hero {
+  padding:
+    clamp(65px, 10vh, 110px)
+    0 40px;
+
+  background: transparent !important;
+}
+
+.status-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+
+  margin-bottom: 26px;
+}
+
+.status-pill {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+
+  padding: 7px 11px;
+
+  border:
+    1px solid #293653;
+
+  border-radius: 999px;
+
+  color: #aebeff !important;
+  background: #101522 !important;
+
+  font-family:
+    "IBM Plex Mono",
+    monospace;
+
+  font-size: 11px;
+}
+
+.status-pill strong {
+  color: #ffffff !important;
+}
+
+.status-dot {
+  width: 6px;
+  height: 6px;
+
+  border-radius: 50%;
+
+  background: var(--green);
+
+  box-shadow:
+    0 0 9px var(--green);
+}
+
+.hero-heading {
+  color: var(--heading) !important;
+  -webkit-text-fill-color: var(--heading) !important;
+}
+
+.hero-heading .stronger {
+  color: #a8baff !important;
+  -webkit-text-fill-color: #a8baff !important;
+}
+
+.hero-lede {
+  max-width: 750px;
+
+  margin-top: 28px;
+
+  color: #b8c7ff !important;
+
+  font-size:
+    clamp(17px, 1.8vw, 19px);
+
+  line-height: 1.78;
+}
+
+.hero-lede strong {
+  color: #ffffff !important;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+
+  gap: 11px;
+
+  margin-top: 32px;
+}
+
+/* =========================================================
+   MODEL PANEL
+   ========================================================= */
+
+.model-overview {
+  margin-top: 42px;
+}
+
+.overview-box {
+  overflow: hidden;
+
+  border:
+    1px solid #293653;
+
+  border-radius: 17px;
+
+  background:
+    linear-gradient(
+      145deg,
+      #121827,
+      #0c111c
+    ) !important;
+
+  box-shadow: var(--shadow);
+}
+
+.overview-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  gap: 15px;
+
+  padding: 20px 22px;
+
+  border-bottom:
+    1px solid var(--border);
+}
+
+.overview-meta {
+  color: #91a8ff !important;
+
+  font-family:
+    "IBM Plex Mono",
+    monospace;
+
+  font-size: 11px;
+}
+
+.overview-meta strong {
+  color: #ffffff !important;
+}
+
+.model-grid {
+  display: grid;
+
+  grid-template-columns:
+    repeat(4, 1fr);
+
+  gap: 12px;
+
+  padding: 22px;
+}
+
+.model-card {
+  --c: var(--primary);
+
+  padding: 17px;
+
+  border:
+    1px solid #293653;
+
+  border-radius: 11px;
+
+  background: #0c111c !important;
+
+  transition:
+    transform .16s,
+    background .16s,
+    border-color .16s;
+}
+
+.model-card:hover {
+  transform: translateY(-2px);
+
+  background: #18243d !important;
+
+  border-color: #7089dc;
+}
+
+.model-card[data-model="chatgpt"] {
+  --c: var(--green);
+}
+
+.model-card[data-model="claude"] {
+  --c: var(--orange);
+}
+
+.model-card[data-model="gemini"] {
+  --c: var(--gemini);
+}
+
+.model-card[data-model="perplexity"] {
+  --c: var(--cyan);
+}
+
+.model-card-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  color: #ffffff !important;
+
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.model-dot {
+  width: 8px;
+  height: 8px;
+
+  border-radius: 50%;
+
+  background: var(--c);
+
+  box-shadow:
+    0 0 10px var(--c);
+}
+
+.model-card p {
+  margin-top: 8px;
+
+  color: #a9baff !important;
+
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+/* =========================================================
+   CONTENT SECTIONS
+   ========================================================= */
+
+.section {
+  padding-top: 95px;
+
+  background: transparent !important;
+}
+
+.section-head {
+  max-width: 720px;
+
+  display: flex;
+  flex-direction: column;
+
+  gap: 15px;
+
+  margin-bottom: 36px;
+}
+
+.section-head p {
+  color: #b8c7ff !important;
+
+  font-size: 16px;
+  line-height: 1.75;
+}
+
+.steps {
+  display: grid;
+
+  grid-template-columns:
+    repeat(3, 1fr);
+
+  border-top:
+    1px solid var(--border);
+}
+
+.step {
+  padding: 27px;
+
+  border-right:
+    1px solid var(--border);
+}
+
+.step:first-child {
+  padding-left: 0;
+}
+
+.step:last-child {
+  border-right: 0;
+}
+
+.step-number {
+  display: block;
+
+  margin-bottom: 14px;
+
+  color: #8da5ff !important;
+
+  font-family:
+    "IBM Plex Mono",
+    monospace;
+
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.step p {
+  margin-top: 10px;
+
+  color: #aebfff !important;
+
+  font-size: 14.5px;
+  line-height: 1.7;
+}
+
+/* =========================================================
+   FIELDS
+   ========================================================= */
+
+.field-grid {
+  display: grid;
+
+  grid-template-columns:
+    repeat(
+      auto-fit,
+      minmax(205px, 1fr)
+    );
+
+  gap: 12px;
+}
+
+.field-card {
+  width: 100%;
+  min-height: 155px;
+
+  border:
+    1px solid #293653;
+
+  border-radius: 12px;
+
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+
+  gap: 8px;
+
+  padding: 20px;
+
+  color: #ffffff !important;
+  background: #101522 !important;
+
+  text-align: left;
+
+  cursor: pointer;
+
+  transition:
+    background .16s,
+    border-color .16s,
+    transform .16s,
+    box-shadow .16s;
+}
+
+.field-card:hover {
+  background: #1a2745 !important;
+
+  border-color: #8199ef;
+
+  transform: translateY(-2px);
+
+  box-shadow:
+    0 15px 35px
+    rgba(70, 98, 190, .13);
+}
+
+.field-glyph {
+  color: #8da5ff !important;
+
+  font-size: 21px;
+  font-weight: 700;
+}
+
+.field-card strong {
+  color: #ffffff !important;
+
+  font-size: 16px;
+}
+
+.field-card p {
+  color: #aebfff !important;
+
+  font-size: 13.5px;
+  line-height: 1.58;
+}
+
+.field-card:hover p {
+  color: #d5ddff !important;
+}
+
+/* =========================================================
+   BOTTOM CTA
+   ========================================================= */
+
+.closer {
+  padding-top: 90px;
+}
+
+.closer-box {
+  padding:
+    clamp(32px, 5vw, 55px);
+
+  border:
+    1px solid #344774;
+
+  border-radius: 18px;
+
+  text-align: center;
+
+  background:
+    linear-gradient(
+      145deg,
+      #17213a,
+      #0e131f
+    ) !important;
+
+  box-shadow: var(--shadow);
+}
+
+.closer-box h2 {
+  margin-top: 14px;
+}
+
+.closer-box p {
+  max-width: 570px;
+
+  margin: 15px auto 26px;
+
+  color: #b8c7ff !important;
+}
+
+/* =========================================================
+   APP
+   ========================================================= */
+
+.console {
+  padding-top: 55px;
+}
+
+.console-head {
+  margin-bottom: 28px;
+}
+
+.console-head h2 {
+  margin-top: 12px;
+}
+
+.console-head p {
+  max-width: 680px;
+
+  margin-top: 12px;
+
+  color: #b8c7ff !important;
+
+  font-size: 15px;
+}
+
+.panel {
+  padding:
+    clamp(20px, 3vw, 30px);
+
+  border:
+    1px solid #293653;
+
+  border-radius: 16px;
+
+  background: #0f1522 !important;
+
+  box-shadow: var(--shadow);
+}
+
+.label {
+  display: block;
+
+  margin-bottom: 9px;
+
+  color: #a7b8ff !important;
+
+  font-family:
+    "IBM Plex Mono",
+    monospace;
+
+  font-size: 11px;
+  font-weight: 600;
+
+  letter-spacing: .09em;
+  text-transform: uppercase;
+}
+
+/* =========================================================
+   TEXTAREA
+   ========================================================= */
+
+#prompt-input {
+  width: 100%;
+  min-height: 135px;
+
+  resize: vertical;
+
+  padding: 15px 16px;
+
+  border:
+    1px solid #3d4f80;
+
+  border-radius: 10px;
+
+  outline: none;
+
+  color: #ffffff !important;
+  background: #080d17 !important;
+
+  font-size: 16px;
+  line-height: 1.65;
+
+  transition:
+    border-color .15s,
+    background .15s,
+    box-shadow .15s;
+}
+
+#prompt-input::placeholder {
+  color: #7893e9 !important;
+  opacity: 1;
+}
+
+#prompt-input:hover {
+  border-color: #6780cf;
+}
+
+#prompt-input:focus {
+  border-color: #91a8ff;
+
+  background: #0b1120 !important;
+
+  box-shadow:
+    0 0 0 3px
+    rgba(141, 165, 255, .13);
+}
+
+/* =========================================================
+   SEED BUTTONS
+   ========================================================= */
+
+.seeds {
+  display: flex;
+  flex-wrap: wrap;
+
+  gap: 7px;
+
+  margin-top: 12px;
+}
+
+.seed {
+  min-height: 36px;
+
+  padding: 6px 12px;
+
+  border:
+    1px solid #3d4f80;
+
+  border-radius: 999px;
+
+  color: #aebfff !important;
+  background: #141c2d !important;
+
+  cursor: pointer;
+
+  font-size: 12.5px;
+  font-weight: 500;
+
+  transition:
+    color .15s,
+    background .15s,
+    border-color .15s;
+}
+
+.seed:hover {
+  color: #ffffff !important;
+
+  background: #26375e !important;
+
+  border-color: #91a8ff;
+}
+
+.rule {
+  height: 1px;
+
+  margin: 24px 0;
+
+  background: var(--border);
+}
+
+/* =========================================================
+   CONTROLS
+   ========================================================= */
+
+.controls {
+  display: grid;
+
+  grid-template-columns:
+    1fr 1fr;
+
+  gap: 16px;
+}
+
+.select-shell {
+  position: relative;
+}
+
+.select {
+  width: 100%;
+  min-height: 46px;
+
+  padding: 10px 41px 10px 14px;
+
+  appearance: none;
+
+  outline: none;
+
+  border:
+    1px solid #3d4f80;
+
+  border-radius: 9px;
+
+  color: #ffffff !important;
+  background: #080d17 !important;
+
+  cursor: pointer;
+
+  font-size: 15px;
+}
+
+.select:hover,
+.select:focus {
+  border-color: #8199ef;
+
+  background: #111a2d !important;
+}
+
+.select option {
+  color: #ffffff !important;
+  background: #101522 !important;
+}
+
+.caret {
+  position: absolute;
+
+  top: 50%;
+  right: 15px;
+
+  width: 8px;
+  height: 8px;
+
+  border-right:
+    1.5px solid #9fb3ff;
+
+  border-bottom:
+    1.5px solid #9fb3ff;
+
+  transform:
+    translateY(-70%)
+    rotate(45deg);
+
+  pointer-events: none;
+}
+
+/* =========================================================
+   MODEL SELECTOR
+   ========================================================= */
+
+.model-select {
+  position: relative;
+}
+
+.model-select-btn {
+  width: 100%;
+  min-height: 46px;
+
+  display: flex;
+  align-items: center;
+
+  gap: 10px;
+
+  padding: 10px 14px;
+
+  border:
+    1px solid #3d4f80;
+
+  border-radius: 9px;
+
+  color: #ffffff !important;
+  background: #080d17 !important;
+
+  cursor: pointer;
+
+  text-align: left;
+}
+
+.model-select-btn:hover,
+.model-select.open .model-select-btn {
+  border-color: #8199ef;
+
+  background: #111a2d !important;
+}
+
+.model-summary {
+  overflow: hidden;
+
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.model-swatches {
+  display: flex;
+
+  gap: 5px;
+
+  margin-left: auto;
+}
+
+.model-swatches i {
+  width: 8px;
+  height: 8px;
+
+  display: block;
+
+  border-radius: 50%;
+}
+
+.model-select-btn > .caret {
+  position: static;
+
+  flex: 0 0 auto;
+
+  transform: rotate(45deg);
+}
+
+.model-select.open
+.model-select-btn > .caret {
+  transform: rotate(225deg);
+}
+
+.model-menu {
+  position: absolute;
+
+  z-index: 60;
+
+  top: calc(100% + 7px);
+  left: 0;
+  right: 0;
+
+  padding: 7px;
+
+  border:
+    1px solid #465b93;
+
+  border-radius: 10px;
+
+  background: #101522 !important;
+
+  box-shadow:
+    0 22px 50px rgba(0, 0, 0, .65);
+
+  opacity: 0;
+  visibility: hidden;
+
+  transform: translateY(-5px);
+
+  transition:
+    opacity .15s,
+    visibility .15s,
+    transform .15s;
+}
+
+.model-select.open .model-menu {
+  opacity: 1;
+  visibility: visible;
+
+  transform: translateY(0);
+}
+
+.model-option {
+  --c: var(--primary);
+
+  min-height: 43px;
+
+  display: flex;
+  align-items: center;
+
+  gap: 11px;
+
+  padding: 8px 10px;
+
+  border-radius: 7px;
+
+  color: #aebfff !important;
+
+  cursor: pointer;
+
+  font-size: 14px;
+
+  user-select: none;
+}
+
+.model-option:hover {
+  color: #ffffff !important;
+
+  background: #223254 !important;
+}
+
+.model-option.checked {
+  color: #ffffff !important;
+}
+
+.model-option[data-model="chatgpt"] {
+  --c: var(--green);
+}
+
+.model-option[data-model="claude"] {
+  --c: var(--orange);
+}
+
+.model-option[data-model="gemini"] {
+  --c: var(--gemini);
+}
+
+.model-option[data-model="perplexity"] {
+  --c: var(--cyan);
+}
+
+.checkbox {
+  width: 18px;
+  height: 18px;
+
+  display: grid;
+  place-items: center;
+
+  border:
+    1.5px solid #6074b0;
+
+  border-radius: 5px;
+
+  background: #080d17 !important;
+}
+
+.model-option.checked .checkbox {
+  border-color: var(--c);
+  background: var(--c) !important;
+}
+
+.checkmark {
+  width: 8px;
+  height: 5px;
+
+  border-left:
+    2px solid #071017;
+
+  border-bottom:
+    2px solid #071017;
+
+  transform:
+    rotate(-45deg)
+    translateY(-1px);
+
+  opacity: 0;
+}
+
+.model-option.checked .checkmark {
+  opacity: 1;
+}
+
+.model-badge {
+  margin-left: auto;
+
+  color: #849fff !important;
+
+  font-family:
+    "IBM Plex Mono",
+    monospace;
+
+  font-size: 10px;
+}
+
+
+/* =========================================================
+   INTERACTIVE HOW-IT-WORKS FLOW
+   ========================================================= */
+
+const FLOW_CONTENT = {
+  1: {
+    kicker: "Step 01 · Route",
+    title: "Set the thinking direction first.",
+    description:
+      "Pick General, Math, Science, ELA or Technical so the prompt is routed with the right reasoning style before any model receives it."
+  },
+  2: {
+    kicker: "Step 02 · Compare",
+    title: "Let the models answer independently.",
+    description:
+      "ChatGPT, Claude, Gemini and Perplexity each receive the same routed prompt. Their responses stay separate so you can see different approaches."
+  },
+  3: {
+    kicker: "Step 03 · Unify",
+    title: "Put the consolidated answer first.",
+    description:
+      "UnifyAI compares the successful responses, finds agreement and useful differences, and produces one clear synthesis before the individual answers."
+  }
+};
+
+$$(".flow-step")
+  .forEach(button => {
+
+    button.addEventListener(
+      "click",
+      () => {
+
+        const step =
+          Number(
+            button.dataset.flowStep
+          );
+
+        $$(".flow-step")
+          .forEach(item => {
+
+            const active =
+              item === button;
+
+            item.classList.toggle(
+              "active",
+              active
+            );
+
+            item.setAttribute(
+              "aria-selected",
+              String(active)
+            );
+
+          });
+
+        const content =
+          FLOW_CONTENT[step];
+
+        $("#flow-kicker").textContent =
+          content.kicker;
+
+        $("#flow-title").textContent =
+          content.title;
+
+        $("#flow-description").textContent =
+          content.description;
+
+        $("#interactive-flow")
+          ?.setAttribute(
+            "data-active-step",
+            String(step)
+          );
+
+      }
+    );
+
+  });
+
+/* =========================================================
+   DEPTH
+   ========================================================= */
+
+.depth-wrap {
+  margin-top: 20px;
+}
+
+.depth {
+  display: flex;
+
+  gap: 4px;
+
+  padding: 4px;
+
+  border:
+    1px solid #3d4f80;
+
+  border-radius: 9px;
+
+  background: #080d17 !important;
+}
+
+.depth button {
+  flex: 1;
+
+  min-height: 39px;
+
+  border: 0;
+  border-radius: 6px;
+
+  color: #9fb3ff !important;
+  background: transparent !important;
+
+  cursor: pointer;
+
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.depth button:hover {
+  color: #ffffff !important;
+
+  background: #223254 !important;
+}
+
+.depth button[aria-pressed="true"] {
+  color: #ffffff !important;
+
+  background: #344b80 !important;
+}
+
+/* =========================================================
+   SEND
+   ========================================================= */
+
+.send-row {
+  margin-top: 22px;
+
+  display: flex;
+  align-items: center;
+
+  gap: 14px;
+}
+
+#send-btn {
+  flex: 1;
+
+  min-height: 50px;
+}
+
+.keyboard-hint {
+  color: #8fa6f8 !important;
+
+  font-family:
+    "IBM Plex Mono",
+    monospace;
+
+  font-size: 11px;
+}
+
+/* =========================================================
+   NOTICE
+   ========================================================= */
+
+.notice {
+  display: none;
+
+  margin-top: 15px;
+
+  padding: 13px 15px;
+
+  border:
+    1px solid rgba(255, 133, 133, .5);
+
+  border-radius: 9px;
+
+  color: #ffd0d0 !important;
+  background:
+    rgba(255, 80, 80, .10) !important;
+
+  font-size: 14px;
+}
+
+.notice.show {
+  display: block;
+}
+
+/* =========================================================
+   LIVE STATUS
+   ========================================================= */
+
+.live-status {
+  display: none;
+
+  margin-top: 25px;
+
+  overflow: hidden;
+
+  border:
+    1px solid #293653;
+
+  border-radius: 13px;
+
+  background: #0f1522 !important;
+}
+
+.live-status.show {
+  display: block;
+}
+
+.live-head {
+  padding: 16px 18px;
+
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  gap: 15px;
+
+  border-bottom:
+    1px solid var(--border);
+}
+
+.live-read {
+  color: #91a8ff !important;
+
+  font-family:
+    "IBM Plex Mono",
+    monospace;
+
+  font-size: 11px;
+}
+
+.live-read strong {
+  color: #ffffff !important;
+}
+
+.live-models {
+  display: grid;
+
+  grid-template-columns:
+    repeat(4, 1fr);
+
+  gap: 8px;
+
+  padding: 12px;
+}
+
+.live-model {
+  --c: var(--primary);
+
+  min-width: 0;
+
+  padding: 11px 12px;
+
+  display: flex;
+  align-items: center;
+
+  gap: 9px;
+
+  border:
+    1px solid #293653;
+
+  border-radius: 9px;
+
+  color: #adbeff !important;
+  background: #0a101b !important;
+
+  font-size: 13px;
+}
+
+.live-model[data-model="chatgpt"] {
+  --c: var(--green);
+}
+
+.live-model[data-model="claude"] {
+  --c: var(--orange);
+}
+
+.live-model[data-model="gemini"] {
+  --c: var(--gemini);
+}
+
+.live-model[data-model="perplexity"] {
+  --c: var(--cyan);
+}
+
+.live-dot {
+  width: 7px;
+  height: 7px;
+
+  border-radius: 50%;
+
+  background: #6073ad;
+}
+
+.live-model.running {
+  color: #ffffff !important;
+}
+
+.live-model.running .live-dot {
+  background: var(--c);
+
+  box-shadow:
+    0 0 9px var(--c);
+
+  animation: pulse 1.1s infinite;
+}
+
+.live-model.done {
+  color: #ffffff !important;
+
+  border-color: var(--c);
+}
+
+.live-model.done .live-dot {
+  background: var(--c);
+
+  box-shadow:
+    0 0 8px var(--c);
+}
+
+.live-model.error {
+  color: #ffb5b5 !important;
+
+  border-color:
+    rgba(255, 100, 100, .5);
+}
+
+.live-model.error .live-dot {
+  background: var(--danger);
+}
+
+.live-model.off {
+  opacity: .34;
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: .3;
+  }
+
+  50% {
+    opacity: 1;
+  }
+}
+
+/* =========================================================
+   RESPONSE CARDS
+   ========================================================= */
+
+.channels {
+  margin-top: 28px;
+
+  display: grid;
+
+  grid-template-columns:
+    repeat(
+      auto-fit,
+      minmax(275px, 1fr)
+    );
+
+  gap: 16px;
+}
+
+.channel {
+  --c: var(--primary);
+
+  position: relative;
+
+  overflow: hidden;
+
+  padding: 22px;
+
+  border:
+    1px solid #293653;
+
+  border-radius: 13px;
+
+  background:
+    linear-gradient(
+      180deg,
+      #131a29,
+      #0b101a
+    ) !important;
+
+  box-shadow:
+    0 16px 40px rgba(0, 0, 0, .20);
+}
+
+.channel::before {
+  content: "";
+
+  position: absolute;
+
+  top: 0;
+  left: 0;
+  right: 0;
+
+  height: 2px;
+
+  background: var(--c);
+}
+
+.channel[data-model="chatgpt"] {
+  --c: var(--green);
+}
+
+.channel[data-model="claude"] {
+  --c: var(--orange);
+}
+
+.channel[data-model="gemini"] {
+  --c: var(--gemini);
+}
+
+.channel[data-model="perplexity"] {
+  --c: var(--cyan);
+}
+
+.channel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 13px;
+
+  margin-bottom: 14px;
+}
+
+.channel-name {
+  display: flex;
+  align-items: center;
+
+  gap: 8px;
+
+  color: var(--c) !important;
+
+  font-family:
+    "IBM Plex Mono",
+    monospace;
+
+  font-size: 12px;
+  font-weight: 600;
+
+  text-transform: uppercase;
+}
+
+.channel-name i {
+  width: 7px;
+  height: 7px;
+
+  border-radius: 50%;
+
+  background: var(--c);
+
+  box-shadow:
+    0 0 9px var(--c);
+}
+
+.channel-state {
+  color: #91a8ff !important;
+
+  font-family:
+    "IBM Plex Mono",
+    monospace;
+
+  font-size: 10.5px;
+
+  text-transform: uppercase;
+}
+
+.channel-body {
+  min-height: 55px;
+
+  color: #ffffff !important;
+
+  font-size: 15px;
+  line-height: 1.75;
+
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.channel-body.waiting {
+  color: #91a8ff !important;
+
+  font-style: italic;
+}
+
+.channel-body.error {
+  color: #ffb2b2 !important;
+
+  font-style: normal;
+}
+
+.channel-foot {
+  margin-top: 15px;
+  padding-top: 12px;
+
+  display: flex;
+  flex-wrap: wrap;
+
+  gap: 13px;
+
+  border-top:
+    1px solid var(--border);
+
+  color: #8fa7ff !important;
+
+  font-family:
+    "IBM Plex Mono",
+    monospace;
+
+  font-size: 10.5px;
+}
+
+/* =========================================================
+   COMBINED RESPONSE
+   ========================================================= */
+
+.combined {
+  display: none;
+
+  margin-top: 28px;
+
+  padding:
+    clamp(24px, 3.7vw, 39px);
+
+  border:
+    1px solid #5d78c8;
+
+  border-radius: 17px;
+
+  background:
+    radial-gradient(
+      650px 250px at 50% -100px,
+      rgba(108, 139, 255, .27),
+      transparent 68%
+    ),
+    #101522 !important;
+
+  box-shadow: var(--shadow);
+}
+
+.combined.show {
+  display: block;
+}
+
+.combined-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 15px;
+}
+
+.combined-title {
+  margin-top: 13px;
+
+  font-size: 30px;
+  font-weight: 700;
+}
+
+.combined-body {
+  margin-top: 18px;
+
+  color: #ffffff !important;
+
+  font-size: 16px;
+  line-height: 1.8;
+}
+
+.combined-body p {
+  margin: 0 0 15px;
+}
+
+.combined-body strong {
+  color: #a9bbff !important;
+}
+
+.combined-body ul {
+  padding-left: 22px;
+}
+
+.combined-body li {
+  margin-bottom: 7px;
+}
+
+.combined-foot {
+  margin-top: 24px;
+  padding-top: 16px;
+
+  display: flex;
+  justify-content: space-between;
+
+  gap: 15px;
+
+  border-top:
+    1px solid #344875;
+
+  color: #8fa7ff !important;
+
+  font-family:
+    "IBM Plex Mono",
+    monospace;
+
+  font-size: 10.5px;
+}
+
+.copy-btn {
+  min-height: 37px;
+
+  padding: 7px 13px;
+
+  border:
+    1px solid #5d78c8;
+
+  border-radius: 7px;
+
+  color: #dbe3ff !important;
+  background: #182440 !important;
+
+  cursor: pointer;
+}
+
+.copy-btn:hover {
+  color: #ffffff !important;
+
+  background: #293c68 !important;
+
+  border-color: #91a8ff;
+}
+
+/* =========================================================
+   FOOTER
+   ========================================================= */
+
+footer {
+  margin-top: 80px;
+
+  padding:
+    23px 0 35px;
+
+  display: flex;
+  justify-content: space-between;
+
+  gap: 14px;
+
+  border-top:
+    1px solid var(--border);
+
+  color: #8199ed !important;
+
+  font-family:
+    "IBM Plex Mono",
+    monospace;
+
+  font-size: 11px;
+}
+
+/* =========================================================
+   RESPONSIVE
+   ========================================================= */
+
+@media (max-width: 800px) {
+  .model-grid,
+  .live-models {
+    grid-template-columns:
+      repeat(2, 1fr);
+  }
+
+  .steps {
+    grid-template-columns: 1fr;
+  }
+
+  .step {
+    padding: 24px 0;
+
+    border-right: 0;
+    border-bottom:
+      1px solid var(--border);
+  }
+}
+
+@media (max-width: 640px) {
+  .container,
+  .nav-inner {
+    width:
+      calc(100% - 28px);
+  }
+
+  .nav-link {
+    display: none;
+  }
+
+  .controls {
+    grid-template-columns: 1fr;
+  }
+
+  .send-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .keyboard-hint {
+    text-align: center;
+  }
+}
+
+@media (max-width: 470px) {
+  .model-grid,
+  .live-models {
+    grid-template-columns: 1fr;
+  }
+
+  h1 {
+    font-size:
+      clamp(40px, 12vw, 55px);
+  }
+}
+
+/* =========================================================
+   UNIFYAI-FIRST / COMPACT PROMPT UX
+   ========================================================= */
+
+.prompt-question-btn {
+  min-height: 48px;
+  padding: 12px 20px;
+  font-size: 15px;
+}
+
+.default-note {
+  margin-left: 8px;
+  color: #6f8be9 !important;
+  font-family: "IBM Plex Sans", sans-serif;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.individual-results {
+  margin-top: 24px;
+}
+
+.individual-results-head {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 12px;
+}
+
+.individual-results-head h3 {
+  margin-top: 5px;
+  color: #ffffff !important;
+  font-size: 19px;
+}
+
+.individual-results-note {
+  color: #8299ed !important;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 10.5px;
+}
+
+.unify-loading {
+  color: #b9c7ff !important;
+}
+
+.panel.compact-after-submit {
+  padding: 16px 18px;
+}
+
+.panel.compact-after-submit .seeds,
+.panel.compact-after-submit .rule,
+.panel.compact-after-submit .controls,
+.panel.compact-after-submit .depth-wrap,
+.panel.compact-after-submit .keyboard-hint {
+  display: none;
+}
+
+.panel.compact-after-submit #prompt-input {
+  min-height: 62px;
+  max-height: 110px;
+}
+
+.panel.compact-after-submit .send-row {
+  margin-top: 10px;
+}
+
+/* Put the consolidated UnifyAI response visually first and close to the prompt. */
+.combined {
+  scroll-margin-top: 82px;
+  margin-top: 22px;
+}
+
+.channels {
+  margin-top: 0;
+}
+
+@media (min-width: 900px) {
+  /* Individual model answers remain accessible without creating an extremely
+     tall page on wide monitors. */
+  .channels {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .channel-body {
+    max-height: 360px;
+    overflow: auto;
+    padding-right: 5px;
+  }
+}
+
+@media (max-width: 640px) {
+  .console {
+    padding-top: 22px;
+  }
+
+  .console-head {
+    margin-bottom: 16px;
+  }
+
+  .console-head p {
+    margin-top: 8px;
+  }
+
+  .panel {
+    padding: 16px;
+  }
+
+  #prompt-input {
+    min-height: 96px;
+  }
+
+  .prompt-question-btn {
+    min-height: 54px;
+    padding: 14px 20px;
+    font-size: 16px;
+    font-weight: 700;
+  }
+
+  #hero-ask.prompt-question-btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .combined {
+    margin-top: 16px;
+    padding: 19px 16px;
+    border-radius: 14px;
+  }
+
+  .combined-title {
+    font-size: 23px;
+  }
+
+  .combined-body {
+    margin-top: 13px;
+    font-size: 15px;
+    line-height: 1.65;
+  }
+
+  .combined-foot {
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .live-status {
+    margin-top: 14px;
+  }
+
+  .individual-results {
+    margin-top: 18px;
+  }
+
+  .individual-results-head {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .channels {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .channel {
+    padding: 16px;
+  }
+
+  .channel-body {
+    max-height: 280px;
+    overflow: auto;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  footer {
+    margin-top: 35px;
+  }
+}
+
+
+/* =========================================================
+   UNIFYAI-FIRST FINAL RESPONSE FLOW
+   ========================================================= */
+
+#combined,
+#combined .combined-body {
+  max-height: none !important;
+  height: auto !important;
+  overflow: visible !important;
+}
+
+#combined {
+  scroll-margin-top: 72px;
+}
+
+#individual-results.waiting-for-unifyai {
+  display: none !important;
+}
+
+#individual-results {
+  margin-top: 18px;
+}
+
+.channel-body {
+  overflow-y: auto;
+}
+
+@media (max-width: 640px) {
+  #combined {
+    margin-top: 10px !important;
+    padding: 16px !important;
+  }
+
+  #combined .combined-body {
+    max-height: none !important;
+    overflow: visible !important;
+    font-size: 15px;
+    line-height: 1.58;
+  }
+
+  #individual-results {
+    margin-top: 14px;
+  }
+
+  .channel-body {
+    max-height: 240px;
+    overflow-y: auto;
+  }
+}
+
+
+/* =========================================================
+   FIVE-MODEL PICKER / HISTORY / SPEED UX
+   ========================================================= */
+
+.model-option[data-model="unifyai"],
+.live-model[data-model="unifyai"] {
+  --c: var(--primary);
+}
+
+.live-models {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.model-choice-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.model-choice-help {
+  color: #9fb3ff !important;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.model-choice-actions {
+  display: flex;
+  gap: 7px;
+  flex-shrink: 0;
+}
+
+.mini-choice-btn {
+  min-height: 34px;
+  padding: 7px 11px;
+  border: 1px solid #3d4f80;
+  border-radius: 8px;
+  background: #111a2d !important;
+  color: #dbe4ff !important;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.mini-choice-btn:hover {
+  border-color: #8199ef;
+  background: #18243d !important;
+}
+
+.history-btn {
+  min-height: 46px;
+  padding: 10px 16px;
+  white-space: nowrap;
+}
+
+.chat-history-drawer {
+  position: fixed;
+  z-index: 100002;
+  top: 0;
+  right: 0;
+  width: min(400px, 92vw);
+  height: 100dvh;
+  transform: translateX(105%);
+  transition: transform .2s ease;
+  background: #0b1020 !important;
+  border-left: 1px solid #293653;
+  box-shadow: -18px 0 50px rgba(0,0,0,.42);
+  padding: 18px;
+  overflow-y: auto;
+}
+
+.chat-history-drawer.open {
+  transform: translateX(0);
+}
+
+.history-backdrop {
+  position: fixed;
+  z-index: 100001;
+  inset: 0;
+  background: rgba(0,0,0,.48);
+  backdrop-filter: blur(2px);
+}
+
+.chat-history-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.chat-history-head h3 {
+  margin: 4px 0 0;
+  color: #fff !important;
+  font-size: 22px;
+}
+
+.chat-history-sub {
+  margin: 8px 0 16px;
+  color: #8495cf !important;
+  font-size: 12px;
+}
+
+.history-close {
+  width: 38px;
+  height: 38px;
+  border: 1px solid #293653;
+  border-radius: 10px;
+  background: #111827 !important;
+  color: #fff !important;
+  cursor: pointer;
+  font-size: 23px;
+}
+
+.chat-history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.history-item {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #25324f;
+  border-radius: 11px;
+  background: #101725 !important;
+  cursor: pointer;
+  text-align: left;
+}
+
+.history-item:hover {
+  background: #18233a !important;
+}
+
+.history-item-title {
+  color: #fff !important;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.history-item-meta {
+  margin-top: 5px;
+  color: #8191c8 !important;
+  font-size: 10px;
+}
+
+.history-empty {
+  padding: 22px 12px;
+  border: 1px dashed #2c3a5f;
+  border-radius: 11px;
+  color: #8899d2 !important;
+  text-align: center;
+  font-size: 13px;
+}
+
+.chat-history-foot {
+  margin-top: 14px;
+}
+
+/* Faster-feeling rendering for provider cards. */
+.channel {
+  content-visibility: auto;
+  contain-intrinsic-size: 320px;
+}
+
+@media (max-width: 800px) {
+  .live-models {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .model-choice-tools {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .model-choice-actions {
+    width: 100%;
+  }
+
+  .model-choice-actions .mini-choice-btn {
+    flex: 1;
+  }
+
+  .history-btn {
+    width: 100%;
+    min-height: 50px;
+  }
+}
+
+
+/* ============================================================
+   UNIFYAI LIGHT RESEARCH EXPERIENCE — 2026 REDESIGN
+   ============================================================ */
+
+:root {
+  color-scheme: light !important;
+
+  --bg: #f6f7f9 !important;
+  --bg-2: #f1f3f6 !important;
+  --panel: #ffffff !important;
+  --panel-2: #f8fafc !important;
+  --panel-hover: #f1f5f9 !important;
+
+  --border: #e2e7ee !important;
+  --border-bright: #c7d2e3 !important;
+
+  --white: #111827 !important;
+  --heading: #111827 !important;
+  --heading-bright: #111827 !important;
+
+  --text-blue: #4b5563 !important;
+  --text-blue-2: #667085 !important;
+  --text-blue-3: #475467 !important;
+
+  --primary: #2563eb !important;
+  --primary-hover: #1d4ed8 !important;
+
+  --green: #0f9f6e !important;
+  --orange: #c26a32 !important;
+  --gemini: #5b68d8 !important;
+  --cyan: #168a9c !important;
+  --danger: #c2413b !important;
+
+  --shadow:
+    0 10px 35px rgba(15, 23, 42, .07) !important;
+}
+
+html,
+body {
+  background: #f6f7f9 !important;
+  color: #1f2937 !important;
+}
+
+body {
+  font-family:
+    "IBM Plex Sans",
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif !important;
+
+  line-height: 1.6 !important;
+  letter-spacing: 0 !important;
+}
+
+body::before,
+.bg-grid {
+  display: none !important;
+}
+
+::selection {
+  color: #111827 !important;
+  background: #bfdbfe !important;
+}
+
+:focus-visible {
+  outline: 3px solid rgba(37, 99, 235, .28) !important;
+  outline-offset: 2px !important;
+}
+
+h1,
+h2,
+h3,
+.hero h1,
+.section h2,
+.console h2,
+.closer h2,
+.combined-title {
+  color: #111827 !important;
+  -webkit-text-fill-color: #111827 !important;
+}
+
+h1 {
+  font-size: clamp(42px, 6.2vw, 72px) !important;
+  line-height: 1.04 !important;
+  letter-spacing: -.052em !important;
+}
+
+h2 {
+  font-size: clamp(29px, 3.8vw, 43px) !important;
+  letter-spacing: -.035em !important;
+}
+
+h3 {
+  color: #172033 !important;
+  -webkit-text-fill-color: #172033 !important;
+}
+
+.container {
+  width: min(1180px, calc(100% - 40px)) !important;
+}
+
+/* NAVIGATION */
+.nav {
+  min-height: 66px !important;
+  background: rgba(255, 255, 255, .92) !important;
+  border-bottom: 1px solid #e5e7eb !important;
+  backdrop-filter: blur(16px) saturate(1.3) !important;
+}
+
+.brand-icon {
+  color: #ffffff !important;
+  background: #2563eb !important;
+  box-shadow: none !important;
+  border-radius: 10px !important;
+}
+
+.brand-name {
+  color: #111827 !important;
+}
+
+.brand-name span {
+  color: #2563eb !important;
+}
+
+.nav-link {
+  color: #4b5563 !important;
+}
+
+.nav-link:hover {
+  color: #111827 !important;
+  background: #f3f4f6 !important;
+}
+
+/* BUTTONS */
+.btn {
+  border-radius: 10px !important;
+  font-weight: 600 !important;
+  box-shadow: none !important;
+}
+
+.btn-primary {
+  color: #ffffff !important;
+  background: #2563eb !important;
+  border-color: #2563eb !important;
+}
+
+.btn-primary:hover {
+  color: #ffffff !important;
+  background: #1d4ed8 !important;
+  border-color: #1d4ed8 !important;
+  transform: translateY(-1px);
+}
+
+.btn-ghost,
+.history-btn {
+  color: #344054 !important;
+  background: #ffffff !important;
+  border-color: #d7dde7 !important;
+}
+
+.btn-ghost:hover,
+.history-btn:hover {
+  color: #111827 !important;
+  background: #f8fafc !important;
+}
+
+/* LANDING */
+.hero {
+  max-width: 980px !important;
+  margin-inline: auto !important;
+  padding: 88px 0 70px !important;
+  text-align: center !important;
+}
+
+.status-row {
+  justify-content: center !important;
+  margin-bottom: 22px !important;
+}
+
+.status-pill {
+  color: #4b5563 !important;
+  background: #ffffff !important;
+  border: 1px solid #e0e5ec !important;
+  box-shadow: 0 3px 12px rgba(15, 23, 42, .03) !important;
+}
+
+.research-pill {
+  color: #475467 !important;
+  padding: 8px 13px !important;
+}
+
+.hero-heading {
+  max-width: 940px !important;
+  margin-inline: auto !important;
+}
+
+.hero-heading .stronger {
+  color: #2563eb !important;
+  -webkit-text-fill-color: #2563eb !important;
+}
+
+.hero-lede {
+  max-width: 760px !important;
+  margin: 25px auto 0 !important;
+  color: #586174 !important;
+  font-size: clamp(17px, 2vw, 20px) !important;
+  line-height: 1.65 !important;
+}
+
+.hero-lede strong {
+  color: #172033 !important;
+}
+
+.landing-composer {
+  width: min(820px, 100%) !important;
+  margin: 34px auto 0 !important;
+  padding: 12px !important;
+  text-align: left !important;
+  background: #ffffff !important;
+  border: 1px solid #d9e0ea !important;
+  border-radius: 18px !important;
+  box-shadow:
+    0 20px 55px rgba(15, 23, 42, .09),
+    0 2px 7px rgba(15, 23, 42, .04) !important;
+}
+
+.landing-composer:focus-within {
+  border-color: #94b5f8 !important;
+  box-shadow:
+    0 20px 55px rgba(15, 23, 42, .09),
+    0 0 0 4px rgba(37, 99, 235, .08) !important;
+}
+
+#landing-prompt {
+  width: 100% !important;
+  min-height: 104px !important;
+  max-height: 220px !important;
+  resize: vertical !important;
+  padding: 15px 16px !important;
+  border: 0 !important;
+  outline: 0 !important;
+  background: transparent !important;
+  color: #111827 !important;
+  font-size: 17px !important;
+  line-height: 1.55 !important;
+}
+
+#landing-prompt::placeholder,
+#prompt-input::placeholder {
+  color: #98a2b3 !important;
+}
+
+.landing-composer-foot {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 14px !important;
+  padding: 9px 9px 1px !important;
+  border-top: 1px solid #eef1f5 !important;
+}
+
+.landing-composer-note {
+  color: #7b8495 !important;
+  font-size: 12px !important;
+}
+
+.landing-submit {
+  min-height: 44px !important;
+  padding: 10px 16px !important;
+}
+
+.hero-actions {
+  justify-content: center !important;
+  margin-top: 18px !important;
+}
+
+#hero-ask {
+  display: none !important;
+}
+
+/* LANDING SECTIONS */
+.section {
+  padding: 74px 0 !important;
+}
+
+.section-head {
+  max-width: 720px !important;
+}
+
+.section-head p,
+.how-card p,
+.field-card p,
+.closer p {
+  color: #667085 !important;
+}
+
+.eyebrow {
+  color: #2563eb !important;
+  font-family:
+    "IBM Plex Sans",
+    sans-serif !important;
+  font-size: 12px !important;
+  letter-spacing: .05em !important;
+}
+
+.eyebrow::before {
+  width: 6px !important;
+  height: 6px !important;
+  flex-basis: 6px !important;
+  background: #2563eb !important;
+  box-shadow: none !important;
+}
+
+.how-card,
+.field-card,
+.closer-box {
+  background: #ffffff !important;
+  border: 1px solid #e1e6ed !important;
+  box-shadow: 0 6px 24px rgba(15, 23, 42, .04) !important;
+  border-radius: 16px !important;
+}
+
+.how-card:hover,
+.field-card:hover {
+  border-color: #cbd5e1 !important;
+  background: #ffffff !important;
+  transform: translateY(-2px) !important;
+}
+
+/* APP WORKSPACE */
+#app {
+  background: #f6f7f9 !important;
+}
+
+.console {
+  display: flex !important;
+  flex-direction: column !important;
+  padding: 38px 0 80px !important;
+}
+
+.console-head {
+  max-width: 760px !important;
+  margin-bottom: 22px !important;
+}
+
+.console-head p {
+  color: #667085 !important;
+  max-width: 700px !important;
+}
+
+.panel {
+  order: 2;
+  background: #ffffff !important;
+  border: 1px solid #dce2ea !important;
+  border-radius: 16px !important;
+  box-shadow: 0 8px 28px rgba(15, 23, 42, .055) !important;
+  padding: 18px !important;
+}
+
+.label,
+.default-note {
+  color: #475467 !important;
+}
+
+#prompt-input {
+  color: #111827 !important;
+  background: #fbfcfe !important;
+  border: 1px solid #dce2ea !important;
+  border-radius: 12px !important;
+}
+
+#prompt-input:focus {
+  border-color: #8eb1f5 !important;
+  box-shadow: 0 0 0 4px rgba(37, 99, 235, .08) !important;
+}
+
+.rule {
+  background: #edf0f4 !important;
+}
+
+.select,
+.model-select-btn {
+  color: #1f2937 !important;
+  background: #ffffff !important;
+  border-color: #d8dee8 !important;
+}
+
+.select:hover,
+.model-select-btn:hover {
+  border-color: #b8c4d5 !important;
+}
+
+.model-menu {
+  background: #ffffff !important;
+  border-color: #d8dee8 !important;
+  box-shadow: 0 18px 45px rgba(15, 23, 42, .13) !important;
+}
+
+.model-option {
+  color: #344054 !important;
+}
+
+.model-option:hover {
+  color: #111827 !important;
+  background: #f4f7fb !important;
+}
+
+.model-option.checked {
+  color: #111827 !important;
+}
+
+.checkbox {
+  background: #ffffff !important;
+  border-color: #c6cfdb !important;
+}
+
+.model-option.checked .checkbox {
+  border-color: var(--c) !important;
+  background: var(--c) !important;
+}
+
+.model-badge {
+  color: #7a8495 !important;
+  background: #f4f6f8 !important;
+  border-color: #e5e8ed !important;
+}
+
+.model-choice-help {
+  color: #667085 !important;
+}
+
+.mini-choice-btn {
+  color: #344054 !important;
+  background: #ffffff !important;
+  border-color: #d8dee8 !important;
+}
+
+.mini-choice-btn:hover {
+  color: #111827 !important;
+  background: #f8fafc !important;
+  border-color: #b8c4d5 !important;
+}
+
+.depth button {
+  color: #596273 !important;
+  background: #f8fafc !important;
+  border-color: #e0e5eb !important;
+}
+
+.depth button[aria-pressed="true"] {
+  color: #1d4ed8 !important;
+  background: #eff6ff !important;
+  border-color: #a9c5f7 !important;
+}
+
+.keyboard-hint,
+.notice {
+  color: #7a8495 !important;
+}
+
+.seeds button {
+  color: #475467 !important;
+  background: #f8fafc !important;
+  border-color: #e1e6ed !important;
+}
+
+.seeds button:hover {
+  color: #1d4ed8 !important;
+  background: #eff6ff !important;
+  border-color: #b9cdf5 !important;
+}
+
+/* RESULTS-FIRST:
+   Before submission the prompt panel is naturally first.
+   After submission, compact-after-submit causes results to jump
+   to the top of the workspace without moving any JS handlers. */
+.combined {
+  order: 3;
+}
+
+.individual-results {
+  order: 4;
+}
+
+.live-status {
+  order: 5;
+}
+
+.console:has(.panel.compact-after-submit) .console-head {
+  display: none !important;
+}
+
+.console:has(.panel.compact-after-submit) .combined {
+  order: 1 !important;
+  margin-top: 4px !important;
+}
+
+.console:has(.panel.compact-after-submit) .individual-results {
+  order: 2 !important;
+}
+
+.console:has(.panel.compact-after-submit) .panel {
+  order: 3 !important;
+  margin-top: 18px !important;
+}
+
+.console:has(.panel.compact-after-submit) .live-status {
+  order: 4 !important;
+}
+
+/* CONSOLIDATED ANSWER */
+#combined {
+  background: #ffffff !important;
+  border: 1px solid #d9e3f5 !important;
+  border-left: 4px solid #2563eb !important;
+  border-radius: 16px !important;
+  box-shadow: 0 8px 30px rgba(15, 23, 42, .055) !important;
+  padding: 24px 26px !important;
+  overflow: visible !important;
+}
+
+.combined-head {
+  align-items: center !important;
+}
+
+.combined-title {
+  color: #111827 !important;
+  -webkit-text-fill-color: #111827 !important;
+  font-size: clamp(24px, 3vw, 32px) !important;
+}
+
+.combined-body {
+  color: #273142 !important;
+  font-size: 16px !important;
+  line-height: 1.76 !important;
+  max-height: none !important;
+  overflow: visible !important;
+}
+
+.combined-body h1,
+.combined-body h2,
+.combined-body h3,
+.combined-body strong {
+  color: #111827 !important;
+  -webkit-text-fill-color: #111827 !important;
+}
+
+.combined-body a {
+  color: #1d4ed8 !important;
+}
+
+.combined-body code {
+  color: #172033 !important;
+  background: #f3f4f6 !important;
+  border-color: #e5e7eb !important;
+}
+
+.combined-body pre {
+  color: #1f2937 !important;
+  background: #f7f8fa !important;
+  border-color: #e1e5eb !important;
+}
+
+.combined-foot {
+  color: #7b8495 !important;
+  border-top-color: #eef1f5 !important;
+}
+
+.copy-btn {
+  color: #344054 !important;
+  background: #ffffff !important;
+  border-color: #d8dee8 !important;
+}
+
+/* MODEL RESPONSES */
+.individual-results {
+  margin-top: 18px !important;
+}
+
+.individual-results-head h3 {
+  color: #111827 !important;
+}
+
+.individual-results-note {
+  color: #7b8495 !important;
+}
+
+.channels {
+  gap: 14px !important;
+}
+
+.channel {
+  background: #ffffff !important;
+  border: 1px solid #e0e5ec !important;
+  border-radius: 14px !important;
+  box-shadow: 0 5px 20px rgba(15, 23, 42, .035) !important;
+}
+
+.channel-head {
+  border-bottom-color: #edf0f4 !important;
+}
+
+.channel-name,
+.channel-body {
+  color: #273142 !important;
+}
+
+.channel-body {
+  line-height: 1.68 !important;
+}
+
+.channel-body strong,
+.channel-body h1,
+.channel-body h2,
+.channel-body h3 {
+  color: #111827 !important;
+  -webkit-text-fill-color: #111827 !important;
+}
+
+/* LIVE STATUS becomes intentionally quiet */
+.live-status {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding: 10px 2px !important;
+}
+
+.live-head {
+  color: #667085 !important;
+}
+
+.live-model {
+  color: #667085 !important;
+  background: #ffffff !important;
+  border-color: #e2e7ee !important;
+}
+
+/* CHAT HISTORY */
+.chat-history-drawer {
+  background: #ffffff !important;
+  border-left-color: #e1e6ed !important;
+  box-shadow: -18px 0 50px rgba(15, 23, 42, .13) !important;
+}
+
+.chat-history-head h3 {
+  color: #111827 !important;
+}
+
+.chat-history-sub {
+  color: #667085 !important;
+}
+
+.history-close {
+  color: #344054 !important;
+  background: #ffffff !important;
+  border-color: #d8dee8 !important;
+}
+
+.history-item {
+  background: #ffffff !important;
+  border-color: #e1e6ed !important;
+}
+
+.history-item:hover {
+  background: #f8fafc !important;
+}
+
+.history-item-title {
+  color: #172033 !important;
+}
+
+.history-item-meta,
+.history-empty {
+  color: #7b8495 !important;
+}
+
+/* FOOTER */
+footer {
+  color: #7b8495 !important;
+  border-top-color: #e4e7ec !important;
+}
+
+/* ACCESSIBILITY UTILITY */
+.sr-only {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+/* TABLET / MOBILE */
+@media (max-width: 800px) {
+  .hero {
+    padding: 62px 0 52px !important;
+  }
+
+  .hero-heading {
+    font-size: clamp(38px, 9.2vw, 56px) !important;
+  }
+
+  .landing-composer-foot {
+    align-items: stretch !important;
+    flex-direction: column !important;
+  }
+
+  .landing-submit {
+    width: 100% !important;
+  }
+
+  .controls {
+    grid-template-columns: 1fr !important;
+  }
+
+  .live-models {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .container,
+  .nav-inner {
+    width: min(100% - 24px, 1180px) !important;
+  }
+
+  .nav {
+    min-height: 60px !important;
+  }
+
+  .nav-link {
+    display: none !important;
+  }
+
+  .nav-right .prompt-question-btn {
+    min-height: 40px !important;
+    width: auto !important;
+    padding: 8px 12px !important;
+    font-size: 13px !important;
+  }
+
+  .hero {
+    padding: 48px 0 38px !important;
+  }
+
+  .hero-heading {
+    font-size: clamp(36px, 11vw, 49px) !important;
+  }
+
+  .hero-lede {
+    font-size: 16px !important;
+    line-height: 1.6 !important;
+  }
+
+  .landing-composer {
+    border-radius: 15px !important;
+  }
+
+  #landing-prompt {
+    min-height: 92px !important;
+    font-size: 16px !important;
+  }
+
+  .landing-composer-note {
+    line-height: 1.4 !important;
+  }
+
+  .hero-actions {
+    margin-top: 11px !important;
+  }
+
+  .section {
+    padding: 54px 0 !important;
+  }
+
+  .console {
+    padding-top: 24px !important;
+  }
+
+  .panel,
+  #combined {
+    padding: 15px !important;
+    border-radius: 14px !important;
+  }
+
+  .combined-body {
+    font-size: 15.5px !important;
+    line-height: 1.7 !important;
+  }
+
+  .send-row {
+    align-items: stretch !important;
+    flex-direction: column !important;
+  }
+
+  #send-btn,
+  .history-btn {
+    width: 100% !important;
+  }
+
+  .keyboard-hint {
+    display: none !important;
+  }
+
+  .channels {
+    grid-template-columns: 1fr !important;
+  }
+
+  .channel-body {
+    max-height: 300px !important;
+  }
+}
+
+
+/* ============================================================
+   UNIFYAI WARM SAGE GRADIENT PALETTE
+   Replaces the standard SaaS-blue look with a calm,
+   research-friendly cream + sage + charcoal system.
+   ============================================================ */
+
+:root {
+  --bg: #f8f6f0 !important;
+  --bg-2: #f1f4ed !important;
+  --panel: rgba(255, 255, 252, .92) !important;
+  --panel-2: #f7f8f3 !important;
+  --panel-hover: #f0f3eb !important;
+
+  --border: #dde3d8 !important;
+  --border-bright: #c7d2c2 !important;
+
+  --white: #243029 !important;
+  --heading: #243029 !important;
+  --heading-bright: #1f2a24 !important;
+
+  --text-blue: #566159 !important;
+  --text-blue-2: #69746c !important;
+  --text-blue-3: #48534c !important;
+
+  --primary: #667c68 !important;
+  --primary-hover: #536856 !important;
+
+  --green: #667c68 !important;
+  --orange: #b8795d !important;
+  --gemini: #7d7568 !important;
+  --cyan: #6f8580 !important;
+}
+
+/* Soft layered background instead of flat white/gray. */
+html,
+body {
+  background:
+    radial-gradient(
+      circle at 12% 8%,
+      rgba(207, 220, 196, .46) 0,
+      rgba(207, 220, 196, .14) 24%,
+      transparent 43%
+    ),
+    radial-gradient(
+      circle at 88% 18%,
+      rgba(239, 216, 197, .38) 0,
+      rgba(239, 216, 197, .11) 26%,
+      transparent 45%
+    ),
+    linear-gradient(
+      145deg,
+      #fbfaf6 0%,
+      #f5f6f0 43%,
+      #f8f4ee 100%
+    ) !important;
+
+  background-attachment: fixed !important;
+  color: #2d3630 !important;
+}
+
+#landing,
+#app {
+  background: transparent !important;
+}
+
+/* Navigation stays light but picks up the warm paper tone. */
+.nav {
+  background: rgba(251, 250, 246, .88) !important;
+  border-bottom-color: rgba(199, 210, 194, .72) !important;
+}
+
+.brand-icon {
+  background: #667c68 !important;
+}
+
+.brand-name span,
+.hero-heading .stronger,
+.eyebrow,
+.combined-body a {
+  color: #667c68 !important;
+  -webkit-text-fill-color: #667c68 !important;
+}
+
+.eyebrow::before {
+  background: #879b84 !important;
+}
+
+/* Main action color: muted eucalyptus/sage rather than blue. */
+.btn-primary {
+  color: #ffffff !important;
+  background: #667c68 !important;
+  border-color: #667c68 !important;
+}
+
+.btn-primary:hover {
+  color: #ffffff !important;
+  background: #536856 !important;
+  border-color: #536856 !important;
+}
+
+:focus-visible {
+  outline-color: rgba(102, 124, 104, .3) !important;
+}
+
+::selection {
+  color: #243029 !important;
+  background: #dbe5d4 !important;
+}
+
+/* Paper-like translucent surfaces let the gradient breathe through. */
+.landing-composer,
+.panel,
+#combined,
+.channel,
+.how-card,
+.field-card,
+.closer-box,
+.status-pill {
+  background: rgba(255, 255, 252, .9) !important;
+  border-color: rgba(205, 214, 201, .9) !important;
+  backdrop-filter: blur(13px) saturate(1.08) !important;
+}
+
+.landing-composer {
+  box-shadow:
+    0 22px 60px rgba(69, 79, 70, .09),
+    0 2px 8px rgba(69, 79, 70, .035) !important;
+}
+
+.landing-composer:focus-within {
+  border-color: #a8b9a3 !important;
+  box-shadow:
+    0 22px 60px rgba(69, 79, 70, .09),
+    0 0 0 4px rgba(102, 124, 104, .09) !important;
+}
+
+#prompt-input:focus {
+  border-color: #a8b9a3 !important;
+  box-shadow: 0 0 0 4px rgba(102, 124, 104, .09) !important;
+}
+
+/* The consolidated answer remains the strongest surface. */
+#combined {
+  border-color: #d5dfd0 !important;
+  border-left-color: #667c68 !important;
+  box-shadow:
+    0 10px 34px rgba(69, 79, 70, .07) !important;
+}
+
+/* Soft warm secondary controls. */
+.depth button[aria-pressed="true"] {
+  color: #4f6653 !important;
+  background: #edf3e9 !important;
+  border-color: #b8c8b2 !important;
+}
+
+.seeds button:hover {
+  color: #536856 !important;
+  background: #f0f4ec !important;
+  border-color: #c5d2bf !important;
+}
+
+.model-option:hover {
+  background: #f2f5ef !important;
+}
+
+/* UnifyAI uses the brand sage. Individual providers retain
+   subtle distinct accents without turning the page rainbow-like. */
+.model-option[data-model="unifyai"],
+.live-model[data-model="unifyai"] {
+  --c: #667c68 !important;
+}
+
+.model-option[data-model="chatgpt"],
+.live-model[data-model="chatgpt"] {
+  --c: #628a77 !important;
+}
+
+.model-option[data-model="claude"],
+.live-model[data-model="claude"] {
+  --c: #b8795d !important;
+}
+
+.model-option[data-model="gemini"],
+.live-model[data-model="gemini"] {
+  --c: #807768 !important;
+}
+
+.model-option[data-model="perplexity"],
+.live-model[data-model="perplexity"] {
+  --c: #668781 !important;
+}
+
+/* A little warmth behind major page sections without adding clutter. */
+.hero::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: min(720px, 85vw);
+  height: 360px;
+  left: 50%;
+  top: 28px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background:
+    radial-gradient(
+      ellipse at center,
+      rgba(213, 225, 204, .28),
+      rgba(242, 224, 209, .10) 48%,
+      transparent 72%
+    );
+  filter: blur(12px);
+  pointer-events: none;
+}
+
+.hero {
+  position: relative !important;
+  isolation: isolate;
+}
+
+/* Mobile keeps the gradient subtle and avoids expensive fixed painting. */
+@media (max-width: 640px) {
+  html,
+  body {
+    background:
+      linear-gradient(
+        155deg,
+        #fbfaf6 0%,
+        #f2f5ed 52%,
+        #f8f1eb 100%
+      ) !important;
+
+    background-attachment: scroll !important;
+  }
+
+  .hero::before {
+    width: 95vw;
+    height: 280px;
+    top: 18px;
+  }
+}
+
+
+/* ============================================================
+   UNIFYAI BLUE + BLACK + GRADIENT GREY PALETTE
+   ============================================================ */
+
+:root {
+  --bg: #f4f5f7 !important;
+  --bg-2: #e9ebef !important;
+  --panel: rgba(255, 255, 255, .92) !important;
+  --panel-2: #f7f8fa !important;
+  --panel-hover: #eef1f5 !important;
+
+  --border: #d7dbe2 !important;
+  --border-bright: #bfc5cf !important;
+
+  --white: #101114 !important;
+  --heading: #101114 !important;
+  --heading-bright: #000000 !important;
+
+  --text-blue: #454b55 !important;
+  --text-blue-2: #646b76 !important;
+  --text-blue-3: #343941 !important;
+
+  --primary: #2563eb !important;
+  --primary-hover: #174fc5 !important;
+
+  --green: #2563eb !important;
+  --orange: #5d6470 !important;
+  --gemini: #69717d !important;
+  --cyan: #4b78c2 !important;
+}
+
+html,
+body {
+  background:
+    radial-gradient(
+      circle at 12% 4%,
+      rgba(37, 99, 235, .10) 0%,
+      rgba(37, 99, 235, .025) 27%,
+      transparent 46%
+    ),
+    radial-gradient(
+      circle at 88% 17%,
+      rgba(20, 24, 31, .07) 0%,
+      rgba(20, 24, 31, .018) 28%,
+      transparent 48%
+    ),
+    linear-gradient(
+      145deg,
+      #fafbfc 0%,
+      #f0f2f5 38%,
+      #e5e8ed 70%,
+      #f6f7f9 100%
+    ) !important;
+
+  background-attachment: fixed !important;
+  color: #262a31 !important;
+}
+
+#landing,
+#app {
+  background: transparent !important;
+}
+
+.nav {
+  background: rgba(249, 250, 252, .90) !important;
+  border-bottom-color: rgba(197, 202, 211, .8) !important;
+}
+
+.brand-icon {
+  background: #101114 !important;
+  color: #ffffff !important;
+}
+
+.brand-name,
+h1,
+h2,
+h3,
+.hero h1,
+.section h2,
+.console h2,
+.closer h2,
+.combined-title {
+  color: #101114 !important;
+  -webkit-text-fill-color: #101114 !important;
+}
+
+.brand-name span,
+.hero-heading .stronger,
+.eyebrow,
+.combined-body a {
+  color: #2563eb !important;
+  -webkit-text-fill-color: #2563eb !important;
+}
+
+.eyebrow::before {
+  background: #2563eb !important;
+}
+
+.btn-primary {
+  color: #ffffff !important;
+  background:
+    linear-gradient(
+      135deg,
+      #2563eb,
+      #1e56cf
+    ) !important;
+  border-color: #245bd1 !important;
+  box-shadow:
+    0 6px 18px rgba(37, 99, 235, .17) !important;
+}
+
+.btn-primary:hover {
+  color: #ffffff !important;
+  background:
+    linear-gradient(
+      135deg,
+      #1e56cf,
+      #1747ad
+    ) !important;
+  border-color: #1747ad !important;
+}
+
+.btn-ghost,
+.history-btn,
+.mini-choice-btn {
+  color: #282d35 !important;
+  background: rgba(255, 255, 255, .8) !important;
+  border-color: #ccd1da !important;
+}
+
+.btn-ghost:hover,
+.history-btn:hover,
+.mini-choice-btn:hover {
+  color: #000000 !important;
+  background: #f1f3f6 !important;
+}
+
+:focus-visible {
+  outline-color: rgba(37, 99, 235, .32) !important;
+}
+
+::selection {
+  color: #071326 !important;
+  background: #bfd3ff !important;
+}
+
+/* Neutral glass/paper surfaces */
+.landing-composer,
+.panel,
+#combined,
+.channel,
+.how-card,
+.field-card,
+.closer-box,
+.status-pill {
+  background: rgba(255, 255, 255, .89) !important;
+  border-color: rgba(210, 215, 224, .94) !important;
+  backdrop-filter: blur(14px) saturate(1.04) !important;
+}
+
+.landing-composer {
+  box-shadow:
+    0 22px 60px rgba(20, 24, 31, .09),
+    0 2px 8px rgba(20, 24, 31, .035) !important;
+}
+
+.landing-composer:focus-within,
+#prompt-input:focus {
+  border-color: #9ab7f4 !important;
+  box-shadow:
+    0 0 0 4px rgba(37, 99, 235, .075) !important;
+}
+
+.hero::before {
+  background:
+    radial-gradient(
+      ellipse at center,
+      rgba(37, 99, 235, .095),
+      rgba(118, 125, 137, .055) 46%,
+      transparent 73%
+    ) !important;
+}
+
+/* UnifyAI answer gets the strongest visual priority */
+#combined {
+  border-color: #d2d9e6 !important;
+  border-left: 4px solid #2563eb !important;
+  box-shadow:
+    0 12px 36px rgba(19, 25, 36, .075) !important;
+}
+
+.combined-body,
+.channel-body {
+  color: #2c3139 !important;
+}
+
+.combined-body strong,
+.combined-body h1,
+.combined-body h2,
+.combined-body h3,
+.channel-body strong,
+.channel-body h1,
+.channel-body h2,
+.channel-body h3 {
+  color: #101114 !important;
+  -webkit-text-fill-color: #101114 !important;
+}
+
+/* Selected controls */
+.depth button[aria-pressed="true"] {
+  color: #174fc5 !important;
+  background: #edf3ff !important;
+  border-color: #abc3f6 !important;
+}
+
+.seeds button:hover,
+.model-option:hover {
+  color: #174fc5 !important;
+  background: #f0f4fb !important;
+  border-color: #c7d5ed !important;
+}
+
+/* Five model identity accents stay within blue/black/grey family */
+.model-option[data-model="unifyai"],
+.live-model[data-model="unifyai"] {
+  --c: #2563eb !important;
+}
+
+.model-option[data-model="chatgpt"],
+.live-model[data-model="chatgpt"] {
+  --c: #17191d !important;
+}
+
+.model-option[data-model="claude"],
+.live-model[data-model="claude"] {
+  --c: #59616d !important;
+}
+
+.model-option[data-model="gemini"],
+.live-model[data-model="gemini"] {
+  --c: #6c83b0 !important;
+}
+
+.model-option[data-model="perplexity"],
+.live-model[data-model="perplexity"] {
+  --c: #3e6fba !important;
+}
+
+.live-model {
+  background: rgba(255, 255, 255, .72) !important;
+  border-color: #dce0e6 !important;
+}
+
+.model-menu,
+.chat-history-drawer {
+  background: #fbfcfd !important;
+  border-color: #d6dae1 !important;
+}
+
+/* Neutral dark footer text rather than tinted green */
+footer,
+.keyboard-hint,
+.notice,
+.history-item-meta,
+.history-empty,
+.individual-results-note,
+.landing-composer-note {
+  color: #707783 !important;
+}
+
+@media (max-width: 640px) {
+  html,
+  body {
+    background:
+      radial-gradient(
+        circle at 15% 0%,
+        rgba(37, 99, 235, .09),
+        transparent 35%
+      ),
+      linear-gradient(
+        155deg,
+        #fafbfc 0%,
+        #eceff3 54%,
+        #f6f7f9 100%
+      ) !important;
+
+    background-attachment: scroll !important;
+  }
+}
+
+
+/* ============================================================
+   CLAUDE-INSPIRED EDITORIAL TYPOGRAPHY
+   Serif display headings + clean humanist sans UI/body.
+   Uses web-safe fallbacks so the page remains reliable.
+   ============================================================ */
+
+:root {
+  --font-display:
+    Georgia,
+    "Times New Roman",
+    Times,
+    serif;
+
+  --font-ui:
+    "Segoe UI",
+    Helvetica,
+    Arial,
+    sans-serif;
+}
+
+body,
+button,
+input,
+textarea,
+select,
+.nav,
+.btn,
+.label,
+.eyebrow,
+.status-pill,
+.model-option,
+.model-badge,
+.live-model,
+.keyboard-hint,
+.notice,
+.history-item,
+footer {
+  font-family: var(--font-ui) !important;
+}
+
+/* Claude-like editorial character on the landing page */
+.hero-heading,
+.section-head h2,
+.closer h2,
+.combined-title {
+  font-family: var(--font-display) !important;
+  font-weight: 400 !important;
+  letter-spacing: -0.045em !important;
+}
+
+.hero-heading {
+  font-size: clamp(46px, 6.6vw, 78px) !important;
+  line-height: .99 !important;
+}
+
+.hero-heading .stronger {
+  font-family: var(--font-display) !important;
+  font-style: italic !important;
+  font-weight: 400 !important;
+}
+
+.section-head h2,
+.closer h2 {
+  line-height: 1.06 !important;
+}
+
+/* Keep the actual AI workspace highly readable. */
+.console h2,
+.panel h2,
+.channel-name,
+.individual-results-head h3 {
+  font-family: var(--font-ui) !important;
+  font-weight: 650 !important;
+  letter-spacing: -0.025em !important;
+}
+
+.combined-title {
+  font-size: clamp(26px, 3vw, 34px) !important;
+}
+
+.hero-lede,
+.section-head p,
+.how-card p,
+.field-card p,
+.closer p,
+.combined-body,
+.channel-body {
+  letter-spacing: -0.006em !important;
+}
+
+@media (max-width: 640px) {
+  .hero-heading {
+    font-size: clamp(40px, 12vw, 54px) !important;
+    line-height: 1.01 !important;
+  }
+}
+
+
+/* ============================================================
+   MODEL NETWORK + THINKING ROUTES + INTERACTIVE FLOW
+   ============================================================ */
+
+.model-network-shell {
+  overflow: hidden !important;
+  background:
+    linear-gradient(145deg, rgba(255,255,255,.96), rgba(245,247,250,.92)) !important;
+}
+
+.overview-head {
+  align-items: flex-end !important;
+  gap: 24px !important;
+}
+
+.network-title {
+  margin: 8px 0 0 !important;
+  font-family: var(--font-display) !important;
+  font-size: clamp(27px, 3.4vw, 42px) !important;
+  line-height: 1.05 !important;
+  font-weight: 400 !important;
+  color: #15171b !important;
+  -webkit-text-fill-color: #15171b !important;
+}
+
+.overview-meta {
+  color: #59616c !important;
+  background: #f1f3f6 !important;
+  border: 1px solid #d9dde4 !important;
+  border-radius: 999px !important;
+  padding: 8px 12px !important;
+  white-space: nowrap;
+}
+
+.meta-dot {
+  color: #2563eb !important;
+  padding: 0 5px;
+}
+
+.model-network-line {
+  position: relative;
+  height: 28px;
+  margin: 20px 8% -3px;
+}
+
+.model-network-line::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 13px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #bcc5d2 12%, #8e9bab 50%, #bcc5d2 88%, transparent);
+}
+
+.model-network-line span {
+  position: absolute;
+  left: 50%;
+  top: 8px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  transform: translateX(-50%);
+  background: #2563eb;
+  box-shadow: 0 0 0 5px #eef3ff;
+}
+
+.model-network-grid {
+  grid-template-columns: 1.2fr repeat(4, 1fr) !important;
+  gap: 12px !important;
+}
+
+.network-card {
+  min-width: 0;
+  padding: 18px !important;
+  border-radius: 16px !important;
+  background: rgba(255,255,255,.94) !important;
+  transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease !important;
+}
+
+.network-card:hover {
+  transform: translateY(-4px) !important;
+  border-color: #bcc7d7 !important;
+  box-shadow: 0 12px 28px rgba(17,24,39,.08) !important;
+}
+
+.unify-card {
+  background:
+    linear-gradient(145deg, #f2f6ff, #ffffff 74%) !important;
+  border-color: #bcd0fa !important;
+}
+
+.model-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 17px;
+}
+
+.brand-mark {
+  width: 42px;
+  height: 42px;
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  border-radius: 12px;
+  background: #f4f5f7;
+  border: 1px solid #dfe3e9;
+  color: #16191e;
+}
+
+.brand-mark svg {
+  width: 27px;
+  height: 27px;
+}
+
+.brand-unify {
+  color: #2563eb;
+  background: #eef4ff;
+  border-color: #c7d7fa;
+}
+
+.brand-unify svg path:first-child {
+  fill: rgba(37,99,235,.08);
+  stroke: currentColor;
+  stroke-width: 2.5;
+}
+
+.brand-unify svg path:last-child {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+}
+
+.brand-chatgpt {
+  color: #111318;
+}
+
+.brand-claude {
+  color: #c2694d;
+  background: #fff7f2;
+}
+
+.brand-gemini {
+  background: #fff;
+}
+
+.brand-perplexity {
+  color: #177e89;
+  background: #f1fbfc;
+}
+
+.network-status {
+  font-size: 10px;
+  line-height: 1;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  color: #747c88;
+  background: #f5f6f8;
+  border: 1px solid #e3e6eb;
+  border-radius: 999px;
+  padding: 6px 8px;
+}
+
+.model-card-title {
+  font-size: 17px !important;
+  font-weight: 700 !important;
+  color: #171a1f !important;
+  margin-bottom: 7px;
+}
+
+.network-card p {
+  color: #5b626e !important;
+  line-height: 1.55 !important;
+}
+
+/* Picker */
+.model-menu {
+  padding: 8px !important;
+}
+
+.model-option {
+  min-height: 54px !important;
+  display: grid !important;
+  grid-template-columns: auto auto 1fr auto !important;
+  align-items: center !important;
+  gap: 10px !important;
+  padding: 8px 10px !important;
+  border-radius: 11px !important;
+}
+
+.model-option + .model-option {
+  margin-top: 4px;
+}
+
+.model-option.checked {
+  background: #f5f7fa !important;
+}
+
+.picker-model-icon {
+  width: 31px;
+  height: 31px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 9px;
+  font-size: 16px;
+  font-weight: 700;
+  background: #fff;
+  border: 1px solid #dce1e8;
+  color: #14171b;
+}
+
+.picker-unify {
+  color: #fff;
+  background: #2563eb;
+  border-color: #2563eb;
+}
+
+.picker-chatgpt {
+  color: #111;
+}
+
+.picker-claude {
+  color: #b86145;
+  background: #fff6f1;
+}
+
+.picker-gemini {
+  color: #5f67d9;
+  background: #f5f5ff;
+}
+
+.picker-perplexity {
+  color: #117781;
+  background: #effafb;
+}
+
+/* Thinking route embedded in prompt */
+.thinking-route-strip {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid #e8ebef;
+}
+
+.route-strip-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 9px;
+}
+
+.route-label {
+  color: #20242a;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.route-help {
+  color: #7a828e;
+  font-size: 11px;
+}
+
+.route-chips {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.route-chip {
+  min-height: 38px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 11px;
+  color: #4f5661;
+  background: #f7f8fa;
+  border: 1px solid #dde1e7;
+  border-radius: 10px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all .18s ease;
+}
+
+.route-chip:hover {
+  color: #1d4ed8;
+  background: #f1f5ff;
+  border-color: #b8c9eb;
+}
+
+.route-chip.active {
+  color: #123f9e;
+  background: #eaf1ff;
+  border-color: #91afea;
+  box-shadow: inset 0 0 0 1px rgba(37,99,235,.08);
+}
+
+.route-chip-glyph {
+  min-width: 19px;
+  text-align: center;
+  color: currentColor;
+  font-weight: 800;
+}
+
+.landing-route-strip {
+  padding: 10px 9px 2px;
+}
+
+.app-route-strip {
+  margin-bottom: 8px;
+}
+
+.legacy-field-control {
+  display: none !important;
+}
+
+/* Interactive flow */
+.interactive-flow {
+  margin-top: 28px;
+  background: rgba(255,255,255,.91);
+  border: 1px solid #d8dde5;
+  border-radius: 18px;
+  padding: 18px;
+  box-shadow: 0 8px 28px rgba(17,24,39,.045);
+}
+
+.flow-rail {
+  display: grid;
+  grid-template-columns: 1fr 48px 1fr 48px 1fr;
+  align-items: center;
+  gap: 0;
+}
+
+.flow-step {
+  min-width: 0;
+  min-height: 74px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  padding: 11px;
+  color: #535b66;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 13px;
+  cursor: pointer;
+}
+
+.flow-step:hover {
+  background: #f6f7f9;
+}
+
+.flow-step.active {
+  color: #171a1f;
+  background: #f2f6ff;
+  border-color: #cad8f4;
+}
+
+.flow-number {
+  width: 34px;
+  height: 34px;
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  border-radius: 10px;
+  color: #5d6672;
+  background: #eef0f3;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.flow-step.active .flow-number {
+  color: #fff;
+  background: #2563eb;
+}
+
+.flow-step strong {
+  display: block;
+  color: #20242a;
+  font-size: 14px;
+}
+
+.flow-step small {
+  display: block;
+  margin-top: 3px;
+  color: #727a86;
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+.flow-connector {
+  height: 1px;
+  background: linear-gradient(90deg, #d9dee6, #aeb8c7, #d9dee6);
+}
+
+.flow-stage {
+  margin-top: 17px;
+  min-height: 205px;
+  display: grid;
+  grid-template-columns: minmax(220px, .8fr) minmax(0, 1.4fr);
+  align-items: center;
+  gap: 28px;
+  padding: 24px;
+  background: linear-gradient(135deg, #f8f9fb, #f1f3f6);
+  border: 1px solid #e0e4ea;
+  border-radius: 15px;
+}
+
+.flow-visual {
+  display: grid;
+  place-items: center;
+}
+
+.flow-orbit {
+  position: relative;
+  width: 158px;
+  height: 158px;
+  border: 1px dashed #aeb7c5;
+  border-radius: 50%;
+}
+
+.flow-orbit::before,
+.flow-orbit::after {
+  content: "";
+  position: absolute;
+  inset: 28px;
+  border: 1px solid #d7dce4;
+  border-radius: 50%;
+}
+
+.orbit-center,
+.orbit-node {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 800;
+  box-shadow: 0 4px 12px rgba(17,24,39,.08);
+}
+
+.orbit-center {
+  width: 48px;
+  height: 48px;
+  left: 55px;
+  top: 55px;
+  color: #fff;
+  background: #2563eb;
+  border: 1px solid #1d4ed8;
+  font-size: 18px;
+}
+
+.orbit-node {
+  width: 37px;
+  height: 37px;
+  color: #303640;
+  background: #fff;
+  border: 1px solid #d3d8e0;
+}
+
+.node-a { left: 60px; top: -18px; }
+.node-b { right: -18px; top: 60px; }
+.node-c { left: 60px; bottom: -18px; }
+.node-d { left: -18px; top: 60px; }
+
+.flow-copy {
+  max-width: 600px;
+}
+
+.flow-kicker {
+  display: inline-block;
+  margin-bottom: 8px;
+  color: #2563eb;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .055em;
+  text-transform: uppercase;
+}
+
+.flow-copy h3 {
+  margin: 0;
+  color: #171a1f !important;
+  font-family: var(--font-display) !important;
+  font-size: clamp(25px, 3vw, 35px) !important;
+  font-weight: 400 !important;
+  line-height: 1.08 !important;
+}
+
+.flow-copy p {
+  margin: 12px 0 0;
+  color: #555d68 !important;
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.route-explainer {
+  padding-top: 24px !important;
+  padding-bottom: 58px !important;
+}
+
+.route-explainer-inner {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: end;
+  gap: 40px;
+  padding: 25px 0 0;
+  border-top: 1px solid #dfe3e8;
+}
+
+.route-explainer-inner h2 {
+  margin: 7px 0 0;
+}
+
+.route-explainer-inner p {
+  margin: 0;
+  color: #606873;
+  line-height: 1.7;
+}
+
+@media (max-width: 980px) {
+  .model-network-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  .unify-card {
+    grid-column: 1 / -1;
+  }
+
+  .model-network-line {
+    display: none;
+  }
+
+  .flow-rail {
+    grid-template-columns: 1fr;
+    gap: 7px;
+  }
+
+  .flow-connector {
+    display: none;
+  }
+
+  .flow-stage {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .overview-head {
+    align-items: flex-start !important;
+    flex-direction: column !important;
+  }
+
+  .overview-meta {
+    white-space: normal;
+  }
+
+  .model-network-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  .unify-card {
+    grid-column: auto;
+  }
+
+  .route-strip-head {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .route-chips {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .route-chip {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .flow-stage {
+    padding: 20px 16px;
+  }
+
+  .flow-orbit {
+    width: 140px;
+    height: 140px;
+  }
+
+  .orbit-center {
+    left: 46px;
+    top: 46px;
+  }
+
+  .node-a { left: 51px; }
+  .node-b { top: 51px; }
+  .node-c { left: 51px; }
+  .node-d { top: 51px; }
+
+  .route-explainer-inner {
+    grid-template-columns: 1fr;
+    gap: 15px;
+  }
+}
+
+
+/* ============================================================
+   TWO-BOX PROMPT CONTROLS
+   ============================================================ */
+
+.prompt-choice-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.prompt-choice-box {
+  min-width: 0;
+  padding: 13px;
+  background:
+    linear-gradient(
+      145deg,
+      rgba(255,255,255,.96),
+      rgba(246,248,251,.93)
+    );
+  border: 1px solid #d9dee6;
+  border-radius: 14px;
+  box-shadow:
+    0 3px 12px rgba(16,24,40,.035);
+}
+
+.choice-box-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.choice-box-head > div {
+  min-width: 0;
+}
+
+.choice-box-kicker {
+  display: block;
+  margin-bottom: 2px;
+  color: #68717d;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .055em;
+  text-transform: uppercase;
+}
+
+.choice-box-head strong {
+  display: block;
+  color: #1d2127;
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.choice-box-help {
+  flex: 0 0 auto;
+  color: #818894;
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.thinking-choice-box {
+  border-top: 3px solid #5f6b7a;
+}
+
+.model-choice-box {
+  border-top: 3px solid #2563eb;
+}
+
+/* route chips become compact enough for left panel */
+.prompt-choice-box .route-chips {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.prompt-choice-box .route-chip {
+  width: 100%;
+  min-width: 0;
+  justify-content: flex-start;
+  min-height: 40px;
+}
+
+/* Fifth route spans neatly on the last row */
+.prompt-choice-box .route-chip:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
+/* model selection panel */
+.quick-model-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.quick-model-btn {
+  min-width: 0;
+  min-height: 40px;
+  display: grid;
+  grid-template-columns: 25px minmax(0, 1fr) 16px;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 8px;
+  color: #4e5661;
+  background: #f7f8fa;
+  border: 1px solid #dfe3e9;
+  border-radius: 10px;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 650;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color .17s ease,
+    background .17s ease,
+    color .17s ease,
+    transform .17s ease;
+}
+
+.quick-model-btn:hover {
+  color: #1e2530;
+  background: #f2f4f7;
+  border-color: #c5ccd6;
+  transform: translateY(-1px);
+}
+
+.quick-model-btn.active {
+  color: #1746a2;
+  background: #eef4ff;
+  border-color: #9eb8ed;
+}
+
+.quick-model-icon {
+  width: 25px;
+  height: 25px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 7px;
+  color: #2a3038;
+  background: #ffffff;
+  border: 1px solid #dce1e8;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.quick-model-check {
+  min-width: 14px;
+  color: #2563eb;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.qm-unify.active .quick-model-icon {
+  color: #ffffff;
+  background: #2563eb;
+  border-color: #2563eb;
+}
+
+.qm-chatgpt .quick-model-icon {
+  color: #101216;
+}
+
+.qm-claude .quick-model-icon {
+  color: #ad5c44;
+  background: #fff7f3;
+}
+
+.qm-gemini .quick-model-icon {
+  color: #6269d5;
+  background: #f7f7ff;
+}
+
+.qm-perplexity .quick-model-icon {
+  color: #147985;
+  background: #f1fafb;
+}
+
+/* UnifyAI is fifth and spans the width for a clear synthesis toggle */
+.quick-model-btn.qm-perplexity:last-child:nth-child(odd),
+.quick-model-btn:last-child:nth-child(odd) {
+  grid-column: auto;
+}
+
+.quick-model-btn.qm-unify {
+  grid-column: 1 / -1;
+}
+
+/* Landing prompt should feel like one organized control unit */
+.landing-choice-grid {
+  padding: 0 9px 8px;
+}
+
+.app-choice-grid {
+  margin-bottom: 8px;
+}
+
+/* Remove visual remnants of the old standalone route strip */
+.thinking-route-strip {
+  margin-top: 0 !important;
+  padding-top: 0 !important;
+  border-top: 0 !important;
+}
+
+@media (max-width: 820px) {
+  .prompt-choice-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .prompt-choice-box .route-chips,
+  .quick-model-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 480px) {
+  .prompt-choice-box .route-chips,
+  .quick-model-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .prompt-choice-box .route-chip:last-child:nth-child(odd),
+  .quick-model-btn.qm-unify {
+    grid-column: auto;
+  }
+
+  .choice-box-head {
+    flex-direction: column;
+    gap: 3px;
+  }
+}
+
+
+/* ============================================================
+   VISIBILITY FIXES — MODEL CARDS + PROMPT TEXT
+   ============================================================ */
+
+/* 1. Model Network cards stay uniformly white on hover/focus.
+   Prevent older hover rules from turning cards dark. */
+.model-network-grid .network-card,
+.model-network-grid .network-card:hover,
+.model-network-grid .network-card:focus,
+.model-network-grid .network-card:focus-within,
+.model-network-grid .model-card,
+.model-network-grid .model-card:hover {
+  background: #ffffff !important;
+  background-color: #ffffff !important;
+  color: #171a1f !important;
+}
+
+.model-network-grid .network-card:hover {
+  transform: translateY(-3px) !important;
+  border-color: #c3cad5 !important;
+  box-shadow: 0 10px 26px rgba(17, 24, 39, .075) !important;
+}
+
+.model-network-grid .unify-card,
+.model-network-grid .unify-card:hover,
+.model-network-grid .unify-card:focus,
+.model-network-grid .unify-card:focus-within {
+  background: #ffffff !important;
+  background-color: #ffffff !important;
+}
+
+.model-network-grid .network-card .model-card-title,
+.model-network-grid .network-card:hover .model-card-title,
+.model-network-grid .network-card p,
+.model-network-grid .network-card:hover p,
+.model-network-grid .network-card .network-status,
+.model-network-grid .network-card:hover .network-status {
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+
+.model-network-grid .network-card .model-card-title,
+.model-network-grid .network-card:hover .model-card-title {
+  color: #171a1f !important;
+  -webkit-text-fill-color: #171a1f !important;
+}
+
+.model-network-grid .network-card p,
+.model-network-grid .network-card:hover p {
+  color: #555d68 !important;
+  -webkit-text-fill-color: #555d68 !important;
+}
+
+.model-network-grid .network-card .network-status,
+.model-network-grid .network-card:hover .network-status {
+  color: #68717d !important;
+  -webkit-text-fill-color: #68717d !important;
+  background: #f5f6f8 !important;
+}
+
+/* 2. Prompt text must always remain dark on the light composer.
+   Covers empty, typed, focused, autofilled and active states. */
+#landing-prompt,
+#landing-prompt:hover,
+#landing-prompt:focus,
+#landing-prompt:active,
+#prompt-input,
+#prompt-input:hover,
+#prompt-input:focus,
+#prompt-input:active,
+textarea,
+textarea:hover,
+textarea:focus,
+textarea:active {
+  color: #171a1f !important;
+  -webkit-text-fill-color: #171a1f !important;
+  caret-color: #2563eb !important;
+  background-color: transparent !important;
+  opacity: 1 !important;
+}
+
+#landing-prompt::placeholder,
+#prompt-input::placeholder,
+textarea::placeholder {
+  color: #858c96 !important;
+  -webkit-text-fill-color: #858c96 !important;
+  opacity: 1 !important;
+}
+
+/* Chrome/Edge autofill can otherwise introduce its own foreground/background. */
+#landing-prompt:-webkit-autofill,
+#landing-prompt:-webkit-autofill:hover,
+#landing-prompt:-webkit-autofill:focus,
+#prompt-input:-webkit-autofill,
+#prompt-input:-webkit-autofill:hover,
+#prompt-input:-webkit-autofill:focus {
+  -webkit-text-fill-color: #171a1f !important;
+  caret-color: #2563eb !important;
+  -webkit-box-shadow: 0 0 0 1000px #ffffff inset !important;
+  transition: background-color 9999s ease-out 0s;
+}
+
+/* Keep the entire composer surface light during interaction. */
+.landing-composer,
+.landing-composer:hover,
+.landing-composer:focus-within,
+.panel,
+.panel:hover,
+.panel:focus-within {
+  color: #171a1f !important;
+}
+
+.landing-composer textarea,
+.panel textarea {
+  color-scheme: light !important;
+}
+
+
+/* ============================================================
+   WORKSPACE CLEANUP
+   ============================================================ */
+
+/* Keep legacy picker in DOM for state synchronization, but do not
+   display it now that the model buttons live directly below prompt. */
+.legacy-model-picker {
+  display: none !important;
+}
+
+/* The controls row only contained the legacy picker after the field
+   selector was retired, so hide that empty/duplicate area too. */
+.controls {
+  display: none !important;
+}
+
+.prompt-choice-grid {
+  margin-top: 16px !important;
+}
+
+.prompt-choice-box {
+  padding: 16px !important;
+  background: #ffffff !important;
+  border: 1px solid #d9dee6 !important;
+}
+
+.choice-box-head {
+  margin-bottom: 12px !important;
+}
+
+.choice-box-kicker {
+  color: #6f7782 !important;
+}
+
+.choice-box-head strong {
+  display: block !important;
+  margin-top: 2px !important;
+  color: #171a1f !important;
+  font-size: 14px !important;
+  line-height: 1.35 !important;
+}
+
+.choice-box-help {
+  color: #747c88 !important;
+}
+
+.prompt-choice-box .route-chip,
+.quick-model-btn {
+  background: #f7f8fa !important;
+  border-color: #dce1e8 !important;
+}
+
+.prompt-choice-box .route-chip.active,
+.quick-model-btn.active {
+  color: #1746a2 !important;
+  background: #edf3ff !important;
+  border-color: #9cb5e8 !important;
+}
+
+.quick-model-btn.qm-unify {
+  grid-column: 1 / -1 !important;
+}
+
+.quick-model-btn {
+  min-height: 44px !important;
+}
+
+.brand {
+  gap: 9px !important;
+}
+
+.brand-icon {
+  flex: 0 0 auto !important;
+}
+
+.brand-name {
+  display: inline-block !important;
+}
+
+/* One clean error instead of four repeated connection-error cards */
+.connection-failure .channel {
+  display: none !important;
+}
+
+.connection-failure .individual-results-note {
+  display: none !important;
+}
+
+.connection-error-card {
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr);
+  gap: 13px;
+  align-items: start;
+  width: 100%;
+  padding: 17px;
+  color: #2f353d;
+  background: #ffffff;
+  border: 1px solid #e0caca;
+  border-radius: 14px;
+}
+
+.connection-error-icon {
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  color: #9f3d38;
+  background: #fff1f0;
+  border: 1px solid #efcfcc;
+  font-weight: 800;
+}
+
+.connection-error-card strong {
+  display: block;
+  margin-bottom: 4px;
+  color: #252a31 !important;
+}
+
+.connection-error-card p {
+  margin: 0;
+  color: #626a75 !important;
+  line-height: 1.55;
+}
+
+</style>
+
+<style id="provider-availability-styles">
+.model-option.provider-unavailable,
+.quick-model-btn.provider-unavailable {
+  opacity: .48 !important;
+  cursor: not-allowed !important;
+  filter: grayscale(.35);
+}
+
+.model-option.provider-unavailable:hover {
+  transform: none !important;
+}
+
+.model-option.provider-unavailable .model-badge::after {
+  content: " · OFFLINE";
+  font-size: .82em;
+}
+
+.quick-model-btn.provider-unavailable {
+  pointer-events: none;
+}
+
+.provider-health-note {
+  margin-top: 8px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: #6b7280;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="bg-grid" aria-hidden="true"></div>
+
+<!-- =========================================================
+     NAV
+     ========================================================= -->
+
+<nav class="nav">
+  <div class="nav-inner">
+
+    <button
+      type="button"
+      class="brand"
+      id="brand"
+    >
+      <span class="brand-icon" aria-hidden="true">
+        U
+      </span>
+
+      <span class="brand-name">
+        Unify<span>AI</span>
+      </span>
+    </button>
+
+    <div
+      class="nav-right"
+      id="nav-right"
+    >
+
+      <a
+        href="#how"
+        class="nav-link"
+      >
+        How it works
+      </a>
+
+      <a
+        href="#fields"
+        class="nav-link"
+      >
+        Fields
+      </a>
+
+      <button
+        type="button"
+        class="btn btn-primary prompt-question-btn"
+        id="nav-ask"
+      >
+        Open workspace
+        <span class="arrow">→</span>
+      </button>
+
+    </div>
+
+  </div>
+</nav>
+
+<!-- =========================================================
+     LANDING
+     ========================================================= -->
+
+<main
+  class="view active"
+  id="landing"
+>
+
+  <div class="container">
+
+    <header class="hero">
+
+      <div class="status-row">
+        <span class="status-pill research-pill">
+          Built for students, researchers, readers and curious minds
+        </span>
+      </div>
+
+      <h1 class="hero-heading">
+        One prompt.<br>
+        <span class="stronger">Multiple AI perspectives.</span><br>
+        One clear answer.
+      </h1>
+
+      <p class="hero-lede">
+        Compare ChatGPT, Claude, Gemini and Perplexity in one focused workspace.
+        UnifyAI reads the responses together, surfaces agreement and differences,
+        and gives you a clear consolidated answer first.
+      </p>
+
+      <div class="landing-composer" aria-label="Start a UnifyAI prompt">
+        <label class="sr-only" for="landing-prompt">Ask UnifyAI</label>
+        <textarea
+          id="landing-prompt"
+          rows="3"
+          placeholder="Ask a research, study, writing, coding, or comparison question…"
+        ></textarea>
+
+        <div class="prompt-choice-grid landing-choice-grid">
+
+          <section class="prompt-choice-box thinking-choice-box" aria-label="Choose how the model should think">
+            <div class="choice-box-head">
+              <div>
+                <span class="choice-box-kicker">Thinking route</span>
+                <strong>Choose how the models should think</strong>
+              </div>
+              <span class="choice-box-help">Guide the reasoning</span>
+            </div>
+
+            <div class="route-chips" id="landing-route-chips"></div>
+          </section>
+
+          <section class="prompt-choice-box model-choice-box" aria-label="Choose AI models">
+            <div class="choice-box-head">
+              <div>
+                <span class="choice-box-kicker">Model selection</span>
+                <strong>Choose your AI models</strong>
+              </div>
+              <span class="choice-box-help">5 options</span>
+            </div>
+
+            <div class="quick-model-grid" id="landing-model-grid"></div>
+          </section>
+
+        </div>
+
+        <div class="landing-composer-foot">
+          <span class="landing-composer-note">
+            UnifyAI synthesis + ChatGPT, Claude, Gemini and Perplexity
+          </span>
+
+          <button
+            type="button"
+            class="btn btn-primary landing-submit"
+            id="landing-submit"
+          >
+            Compare models
+            <span class="arrow">→</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="hero-actions">
+
+        <button
+          type="button"
+          class="btn btn-primary prompt-question-btn"
+          id="hero-ask"
+        >
+          Open workspace
+          <span class="arrow">→</span>
+        </button>
+
+        <a
+          href="#how"
+          class="btn btn-ghost"
+        >
+          How it works
+        </a>
+
+      </div>
+
+    </header>
+
+    <!-- MODELS -->
+
+    <section class="model-overview">
+
+      <div class="overview-box model-network-shell">
+
+        <div class="overview-head">
+
+          <div>
+            <div class="eyebrow">
+              Model network
+            </div>
+
+            <h2 class="network-title">
+              Five perspectives. One coordinated workspace.
+            </h2>
+          </div>
+
+          <div class="overview-meta">
+            4 AI providers
+            <span class="meta-dot">•</span>
+            1 UnifyAI synthesis
+          </div>
+
+        </div>
+
+        <div class="model-network-line" aria-hidden="true">
+          <span></span>
+        </div>
+
+        <div class="model-grid model-network-grid">
+
+          <article class="model-card network-card unify-card" data-model="unifyai">
+            <div class="model-card-top">
+              <span class="brand-mark brand-unify" aria-hidden="true">
+                <svg viewBox="0 0 48 48">
+                  <path d="M24 6 37 13.5v15L24 42 11 28.5v-15L24 6Z"></path>
+                  <path d="M17 18.5 24 14l7 4.5v8L24 31l-7-4.5v-8Z"></path>
+                </svg>
+              </span>
+              <span class="network-status">Synthesis</span>
+            </div>
+
+            <div class="model-card-title">UnifyAI</div>
+            <p>
+              Reads the selected model responses together and gives you the clear answer first.
+            </p>
+          </article>
+
+          <article class="model-card network-card" data-model="chatgpt">
+            <div class="model-card-top">
+              <span class="brand-mark brand-chatgpt" aria-label="ChatGPT mark">
+                <svg viewBox="0 0 48 48">
+                  <g fill="none" stroke="currentColor" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M24 7c5-3 11 0 12 5 5 1 8 7 5 12 3 5 0 11-5 12-1 5-7 8-12 5-5 3-11 0-12-5-5-1-8-7-5-12-3-5 0-11 5-12 1-5 7-8 12-5Z"/>
+                    <path d="m15 17 9-5 9 5v10l-9 5-9-5Z"/>
+                  </g>
+                </svg>
+              </span>
+              <span class="network-status">OpenAI</span>
+            </div>
+            <div class="model-card-title">ChatGPT</div>
+            <p>Clear, practical and structured reasoning.</p>
+          </article>
+
+          <article class="model-card network-card" data-model="claude">
+            <div class="model-card-top">
+              <span class="brand-mark brand-claude" aria-label="Claude mark">
+                <svg viewBox="0 0 48 48">
+                  <g stroke="currentColor" stroke-width="3.2" stroke-linecap="round">
+                    <path d="M24 6v36M6 24h36M11 11l26 26M37 11 11 37"/>
+                    <path d="M14 7l20 34M34 7 14 41M7 14l34 20M7 34l34-20"/>
+                  </g>
+                </svg>
+              </span>
+              <span class="network-status">Anthropic</span>
+            </div>
+            <div class="model-card-title">Claude</div>
+            <p>Careful reasoning, context and nuance.</p>
+          </article>
+
+          <article class="model-card network-card" data-model="gemini">
+            <div class="model-card-top">
+              <span class="brand-mark brand-gemini" aria-label="Gemini mark">
+                <svg viewBox="0 0 48 48">
+                  <defs>
+                    <linearGradient id="geminiGradient" x1="7" y1="40" x2="41" y2="8">
+                      <stop offset="0" stop-color="#34a853"/>
+                      <stop offset=".34" stop-color="#4285f4"/>
+                      <stop offset=".68" stop-color="#8b5cf6"/>
+                      <stop offset="1" stop-color="#ea4335"/>
+                    </linearGradient>
+                  </defs>
+                  <path fill="url(#geminiGradient)" d="M24 5c1.5 10.7 7.3 16.5 19 19-11.7 2.5-17.5 8.3-19 19-1.5-10.7-7.3-16.5-19-19C16.7 21.5 22.5 15.7 24 5Z"/>
+                </svg>
+              </span>
+              <span class="network-status">Google</span>
+            </div>
+            <div class="model-card-title">Gemini</div>
+            <p>Broad context and multi-angle understanding.</p>
+          </article>
+
+          <article class="model-card network-card" data-model="perplexity">
+            <div class="model-card-top">
+              <span class="brand-mark brand-perplexity" aria-label="Perplexity mark">
+                <svg viewBox="0 0 48 48">
+                  <g fill="none" stroke="currentColor" stroke-width="2.7" stroke-linejoin="round">
+                    <path d="M13 10v28l11-9 11 9V10L24 19 13 10Z"/>
+                    <path d="M8 16h32v20H8Z"/>
+                    <path d="M24 6v36M8 16l16 13 16-13"/>
+                  </g>
+                </svg>
+              </span>
+              <span class="network-status">Perplexity</span>
+            </div>
+            <div class="model-card-title">Perplexity</div>
+            <p>Fact-focused responses with source awareness.</p>
+          </article>
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- HOW -->
+
+    <section class="section" id="how">
+
+      <div class="section-head">
+
+        <div class="eyebrow">How it works</div>
+
+        <h2>
+          From one prompt to one clear answer.
+        </h2>
+
+        <p>
+          Explore the three stages. Each step shows what UnifyAI is doing before your consolidated result appears.
+        </p>
+
+      </div>
+
+      <div class="interactive-flow" id="interactive-flow">
+
+        <div class="flow-rail" role="tablist" aria-label="How UnifyAI works">
+
+          <button type="button" class="flow-step active" data-flow-step="1" role="tab" aria-selected="true">
+            <span class="flow-number">01</span>
+            <span>
+              <strong>Route</strong>
+              <small>Choose how the models should think</small>
+            </span>
+          </button>
+
+          <span class="flow-connector" aria-hidden="true"></span>
+
+          <button type="button" class="flow-step" data-flow-step="2" role="tab" aria-selected="false">
+            <span class="flow-number">02</span>
+            <span>
+              <strong>Compare</strong>
+              <small>Selected models answer independently</small>
+            </span>
+          </button>
+
+          <span class="flow-connector" aria-hidden="true"></span>
+
+          <button type="button" class="flow-step" data-flow-step="3" role="tab" aria-selected="false">
+            <span class="flow-number">03</span>
+            <span>
+              <strong>Unify</strong>
+              <small>UnifyAI synthesizes the strongest answer</small>
+            </span>
+          </button>
+
+        </div>
+
+        <div class="flow-stage" aria-live="polite">
+
+          <div class="flow-visual">
+            <div class="flow-orbit">
+              <span class="orbit-node node-a">GPT</span>
+              <span class="orbit-node node-b">C</span>
+              <span class="orbit-node node-c">G</span>
+              <span class="orbit-node node-d">P</span>
+              <span class="orbit-center">U</span>
+            </div>
+          </div>
+
+          <div class="flow-copy">
+            <span class="flow-kicker" id="flow-kicker">Step 01 · Route</span>
+            <h3 id="flow-title">Set the thinking direction first.</h3>
+            <p id="flow-description">
+              Pick General, Math, Science, ELA or Technical so the prompt is routed with the right reasoning style before any model receives it.
+            </p>
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- THINKING ROUTES -->
+
+    <section class="section route-explainer" id="fields">
+      <div class="route-explainer-inner">
+        <div>
+          <div class="eyebrow">Thinking routes</div>
+          <h2>Choose the route before you prompt.</h2>
+        </div>
+
+        <p>
+          The route selector now lives directly inside the prompt composer, so the reasoning direction is part of the prompt workflow instead of a separate setup step.
+        </p>
+      </div>
+    </section>
+
+    <section class="closer">
+
+      <div class="closer-box">
+
+        <div class="eyebrow">
+          Ready
+        </div>
+
+        <h2>
+          Prompt once.
+          Compare multiple responses.
+        </h2>
+
+        <p>
+          Get several independent responses without opening
+          multiple AI apps yourself.
+        </p>
+
+        <button
+          type="button"
+          class="btn btn-primary"
+          id="bottom-ask"
+        >
+          Open UnifyAI
+          <span class="arrow">→</span>
+        </button>
+
+      </div>
+
+    </section>
+
+    <footer>
+
+      <span>
+        UnifyAI
+      </span>
+
+      <span>
+        UnifyAI · ChatGPT · Claude · Gemini · Perplexity
+      </span>
+
+    </footer>
+
+  </div>
+
+</main>
+
+<!-- =========================================================
+     APP
+     ========================================================= -->
+
+<main
+  class="view"
+  id="app"
+>
+
+  <div class="container">
+
+    <div class="console">
+
+      <header class="console-head">
+
+        <div class="eyebrow">
+          Research workspace
+        </div>
+
+        <h2>
+          Ask once. Compare intelligently.
+        </h2>
+
+        <p>
+          Choose the perspectives you want. UnifyAI gives you the consolidated answer first,
+          with every individual response available underneath.
+        </p>
+
+      </header>
+
+      <section class="panel">
+
+        <label
+          for="prompt-input"
+          class="label"
+        >
+          Your question
+        </label>
+
+        <textarea
+          id="prompt-input"
+          placeholder="Ask anything you'd want multiple AI opinions on…"
+        ></textarea>
+
+        <div class="prompt-choice-grid app-choice-grid">
+
+          <section class="prompt-choice-box thinking-choice-box" aria-label="Choose how the model should think">
+            <div class="choice-box-head">
+              <div>
+                <span class="choice-box-kicker">Thinking route</span>
+                <strong>Choose how the models should think</strong>
+              </div>
+              <span class="choice-box-help">Guide the reasoning</span>
+            </div>
+
+            <div class="route-chips" id="app-route-chips"></div>
+          </section>
+
+          <section class="prompt-choice-box model-choice-box" aria-label="Choose AI models">
+            <div class="choice-box-head">
+              <div>
+                <span class="choice-box-kicker">Model selection</span>
+                <strong>Choose your AI models</strong>
+              </div>
+              <span class="choice-box-help">Select one or more</span>
+            </div>
+
+            <div class="quick-model-grid" id="app-model-grid"></div>
+          </section>
+
+        </div>
+
+        <div
+          class="seeds"
+          id="seeds"
+        ></div>
+
+        <div class="rule"></div>
+
+        <div class="controls">
+
+          <div class="legacy-field-control" aria-hidden="true">
+            <label for="field-select" class="label">Field</label>
+            <select id="field-select" class="select" tabindex="-1"></select>
+          </div>
+
+          <div class="legacy-model-picker" aria-hidden="true">
+
+            <span class="label">
+              Pick Your AI
+              <span class="default-note">All 5 on by default</span>
+            </span>
+
+            <div
+              class="model-select"
+              id="model-select"
+            >
+
+              <button
+                type="button"
+                class="model-select-btn"
+                id="model-select-btn"
+              >
+
+                <span id="model-summary">
+                  All 5 models
+                </span>
+
+                <span
+                  class="model-swatches"
+                  id="model-swatches"
+                ></span>
+
+                <span class="caret"></span>
+
+              </button>
+
+              <div
+                class="model-menu"
+                id="model-menu"
+              >
+
+
+                <div
+                  class="model-option checked"
+                  data-model="unifyai"
+                  tabindex="0"
+                >
+                  <span class="checkbox">
+                    <span class="checkmark"></span>
+                  </span>
+
+                  
+                  <span class="picker-model-icon picker-unify" aria-hidden="true">U</span>
+UnifyAI
+
+                  <span class="model-badge">
+                    CONSOLIDATED
+                  </span>
+                </div>
+
+                <div
+                  class="model-option checked"
+                  data-model="chatgpt"
+                  tabindex="0"
+                >
+                  <span class="checkbox">
+                    <span class="checkmark"></span>
+                  </span>
+
+                  
+                  <span class="picker-model-icon picker-chatgpt" aria-hidden="true">◎</span>
+ChatGPT
+
+                  <span class="model-badge">
+                    OPENAI
+                  </span>
+                </div>
+
+                <div
+                  class="model-option checked"
+                  data-model="claude"
+                  tabindex="0"
+                >
+                  <span class="checkbox">
+                    <span class="checkmark"></span>
+                  </span>
+
+                  
+                  <span class="picker-model-icon picker-claude" aria-hidden="true">✳</span>
+Claude
+
+                  <span class="model-badge">
+                    ANTHROPIC
+                  </span>
+                </div>
+
+                <div
+                  class="model-option provider-unavailable"
+                  data-model="gemini"
+                  aria-disabled="true"
+                  title="Gemini is not configured in the Cloudflare Worker yet."
+                  tabindex="0"
+                >
+                  <span class="checkbox">
+                    <span class="checkmark"></span>
+                  </span>
+
+                  
+                  <span class="picker-model-icon picker-gemini" aria-hidden="true">✦</span>
+Gemini
+
+                  <span class="model-badge">
+                    GOOGLE
+                  </span>
+                </div>
+
+                <div
+                  class="model-option checked"
+                  data-model="perplexity"
+                  tabindex="0"
+                >
+                  <span class="checkbox">
+                    <span class="checkmark"></span>
+                  </span>
+
+                  
+                  <span class="picker-model-icon picker-perplexity" aria-hidden="true">⌘</span>
+Perplexity
+
+                  <span class="model-badge">
+                    PPLX
+                  </span>
+                </div>
+
+              </div>
+
+            </div>
+
+
+            <div class="model-choice-tools">
+              <span class="model-choice-help">
+                Select or unselect any models you want. UnifyAI combines the provider models you choose.
+              </span>
+
+              <div class="model-choice-actions">
+                <button type="button" class="mini-choice-btn" id="select-all-models">
+                  Select All
+                </button>
+
+                <button type="button" class="mini-choice-btn" id="clear-models">
+                  Unselect All
+                </button>
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+
+        <!-- DEPTH -->
+
+        <div class="depth-wrap">
+
+          <span class="label">
+            Answer depth
+          </span>
+
+          <div class="depth">
+
+            <button
+              type="button"
+              data-depth="brief"
+              aria-pressed="false"
+            >
+              Brief
+            </button>
+
+            <button
+              type="button"
+              data-depth="standard"
+              aria-pressed="true"
+            >
+              Standard
+            </button>
+
+            <button
+              type="button"
+              data-depth="deep"
+              aria-pressed="false"
+            >
+              Deep
+            </button>
+
+          </div>
+
+        </div>
+
+        <div class="send-row">
+
+
+          <button
+            type="button"
+            id="chat-history-btn"
+            class="btn history-btn"
+            aria-expanded="false"
+            aria-controls="chat-history-drawer"
+          >
+            Chat History
+          </button>
+
+          <button
+            type="button"
+            id="send-btn"
+            class="btn btn-primary"
+          >
+            Prompt the Models
+            <span class="arrow">→</span>
+          </button>
+
+          <span class="keyboard-hint">
+            Ctrl / ⌘ + Enter
+          </span>
+
+        </div>
+
+        <div
+          class="notice"
+          id="notice"
+          role="alert"
+        ></div>
+
+      </section>
+
+      <!-- STATUS -->
+
+      <section
+        class="live-status"
+        id="live-status"
+      >
+
+        <div class="live-head">
+
+          <div class="eyebrow">
+            Live
+          </div>
+
+          <div
+            class="live-read"
+            id="live-read"
+          >
+            Starting…
+          </div>
+
+        </div>
+
+        <div class="live-models">
+
+          <div
+            class="live-model"
+            data-model="unifyai"
+          >
+            <span class="live-dot"></span>
+            UnifyAI
+          </div>
+
+          <div
+            class="live-model"
+            data-model="chatgpt"
+          >
+            <span class="live-dot"></span>
+            ChatGPT
+          </div>
+
+          <div
+            class="live-model"
+            data-model="claude"
+          >
+            <span class="live-dot"></span>
+            Claude
+          </div>
+
+          <div
+            class="live-model"
+            data-model="gemini"
+          >
+            <span class="live-dot"></span>
+            Gemini
+          </div>
+
+          <div
+            class="live-model"
+            data-model="perplexity"
+          >
+            <span class="live-dot"></span>
+            Perplexity
+          </div>
+
+        </div>
+
+      </section>
+
+      <!-- UNIFYAI FIRST -->
+
+      <!-- COMBINED -->
+
+      <section
+        class="combined"
+        id="combined"
+      >
+
+        <div class="combined-head">
+
+          <div class="eyebrow">
+            UnifyAI · Consolidated first
+          </div>
+
+          <button
+            type="button"
+            class="copy-btn"
+            id="copy-btn"
+            hidden
+          >
+            Copy answer
+          </button>
+
+        </div>
+
+        <div class="combined-title">
+          Consolidated answer
+        </div>
+
+        <div
+          class="combined-body"
+          id="combined-body"
+        ></div>
+
+        <div class="combined-foot">
+
+          <span id="combined-meta"></span>
+
+          <span>
+            Individual model responses are available below
+          </span>
+
+        </div>
+
+      </section>
+
+      <!-- PICK YOUR AI / INDIVIDUAL ANSWERS -->
+
+      <section class="individual-results" id="individual-results">
+
+        <div class="individual-results-head">
+          <div>
+            <div class="eyebrow">Pick Your AI</div>
+            <h3>Individual model responses</h3>
+          </div>
+
+          <span class="individual-results-note">
+            UnifyAI · ChatGPT · Claude · Gemini · Perplexity
+          </span>
+        </div>
+
+        <div
+          class="channels"
+          id="channels"
+        ></div>
+
+      </section>
+
+
+
+
+      <aside
+        class="chat-history-drawer"
+        id="chat-history-drawer"
+        aria-hidden="true"
+      >
+        <div class="chat-history-head">
+          <div>
+            <div class="eyebrow">Your UnifyAI Chats</div>
+            <h3>Chat History</h3>
+          </div>
+
+          <button
+            type="button"
+            class="history-close"
+            id="history-close"
+            aria-label="Close chat history"
+          >
+            ×
+          </button>
+        </div>
+
+        <div class="chat-history-sub">
+          Previous chats saved for this user in this browser.
+        </div>
+
+        <div
+          class="chat-history-list"
+          id="chat-history-list"
+        ></div>
+
+        <div class="chat-history-foot">
+          <button
+            type="button"
+            class="mini-choice-btn"
+            id="clear-chat-history"
+          >
+            Clear History
+          </button>
+        </div>
+      </aside>
+
+      <div
+        class="history-backdrop"
+        id="history-backdrop"
+        hidden
+      ></div>
+
+      <footer>
+
+        <span>
+          UnifyAI
+        </span>
+
+        <span id="app-footer-status">
+          Ready
+        </span>
+
+      </footer>
+
+    </div>
+
+  </div>
+
+</main>
+
+<script>
+"use strict";
+
+/* =========================================================
+   CONFIG
+   ========================================================= */
+
+const ENDPOINT =
+  "https://unifyai.arya-vikraman06.workers.dev";
+
+/* =========================================================
+   HELPERS
+   ========================================================= */
+
+const $ = (
+  selector,
+  root = document
+) => root.querySelector(selector);
+
+const $$ = (
+  selector,
+  root = document
+) => Array.from(
+  root.querySelectorAll(selector)
+);
+
+const wait = ms =>
+  new Promise(resolve =>
+    setTimeout(resolve, ms)
+  );
+
+function escapeHTML(value) {
+  return String(value).replace(
+    /[&<>"']/g,
+    character => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#039;"
+    })[character]
+  );
+}
+
+function countWords(text) {
+  return String(text)
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .length;
+}
+
+/* =========================================================
+   MODELS
+   ========================================================= */
+
+const MODELS = {
+
+  chatgpt: {
+    label: "ChatGPT",
+
+    voice:
+      "Answer clearly, accurately and practically. " +
+      "Use a helpful structure and lead with the useful answer."
+  },
+
+  claude: {
+    label: "Claude",
+
+    voice:
+      "Reason carefully and explain important assumptions, nuance, " +
+      "tradeoffs and uncertainty while staying clear and useful."
+  },
+
+  gemini: {
+    label: "Gemini",
+
+    voice:
+      "Give a direct answer with useful broader context when it " +
+      "materially improves understanding."
+  },
+
+  perplexity: {
+    label: "Perplexity",
+
+    voice:
+      "Stay fact-focused and clearly distinguish established facts " +
+      "from uncertain or changing information."
+  }
+
+};
+
+const MODEL_ORDER = [
+  "unifyai",
+  "chatgpt",
+  "claude",
+  "gemini",
+  "perplexity"
+];
+
+/* =========================================================
+   FIELDS
+   ========================================================= */
+
+const FIELDS = {
+
+  general: {
+    label: "General",
+    shortLabel: "General",
+    glyph: "◎",
+    blurb: "Balanced reasoning for everyday questions.",
+    placeholder: "Ask anything you'd want multiple AI perspectives on…",
+    system:
+      "Use balanced general reasoning. Answer directly and concretely. " +
+      "Lead with the useful answer, then explain important reasoning and uncertainty.",
+    seeds: [
+      "Explain compound interest simply",
+      "What is the best way to learn a new skill?",
+      "Compare two approaches to solving this problem"
+    ]
+  },
+
+  math: {
+    label: "Mathematics",
+    shortLabel: "Math",
+    glyph: "∑",
+    blurb: "Equations, proofs, calculations and step-by-step logic.",
+    placeholder: "Enter a math problem, equation or concept…",
+    system:
+      "Route this as a mathematics problem. Use precise mathematical reasoning, " +
+      "show essential steps, define variables when useful, and clearly state the final result.",
+    seeds: [
+      "Solve 2x² − 7x + 3 = 0",
+      "Explain derivatives intuitively",
+      "Check my algebra and show where I went wrong"
+    ]
+  },
+
+  science: {
+    label: "Science",
+    shortLabel: "Science",
+    glyph: "⚗",
+    blurb: "Mechanisms, evidence, experiments and scientific concepts.",
+    placeholder: "Ask a biology, chemistry, physics or science question…",
+    system:
+      "Route this as a science question. Focus on mechanisms, evidence and causal explanation. " +
+      "Use scientific terminology accurately and distinguish established knowledge from uncertainty.",
+    seeds: [
+      "Why is water liquid at room temperature?",
+      "Explain entropy in simple terms",
+      "How does cellular respiration work?"
+    ]
+  },
+
+  english: {
+    label: "ELA & Writing",
+    shortLabel: "ELA",
+    glyph: "Aa",
+    blurb: "Reading, writing, grammar, analysis and communication.",
+    placeholder: "Ask about writing, reading, grammar, rhetoric or literary analysis…",
+    system:
+      "Route this as an English Language Arts and writing task. Focus on clarity, structure, " +
+      "evidence, grammar, rhetoric, interpretation and tone as appropriate to the prompt.",
+    seeds: [
+      "Improve this essay introduction",
+      "Explain how to analyze a theme",
+      "Make this paragraph clearer and less repetitive"
+    ]
+  },
+
+  technical: {
+    label: "Technical",
+    shortLabel: "Technical",
+    glyph: "</>",
+    blurb: "Coding, engineering, systems and technical problem solving.",
+    placeholder: "Ask a coding, engineering or technical question…",
+    system:
+      "Route this as a technical problem. Be precise, implementation-oriented and systematic. " +
+      "For code or engineering, identify assumptions, explain architecture or logic, and give practical next steps.",
+    seeds: [
+      "Debug this JavaScript function",
+      "Explain how an API request flows through a backend",
+      "Compare two software architectures"
+    ]
+  }
+
+};
+
+const FIELD_ORDER = [
+  "general",
+  "math",
+  "science",
+  "english",
+  "technical"
+];
+
+const DEPTH = {
+
+  brief:
+    "Keep the complete answer approximately 80 to 130 words.",
+
+  standard:
+    "Keep the complete answer approximately 160 to 230 words.",
+
+  deep:
+    "Give a detailed answer of approximately 300 to 430 words, " +
+    "including important reasoning and caveats."
+};
+
+let currentField =
+  "general";
+
+let currentDepth =
+  "standard";
+
+let running =
+  false;
+
+/* =========================================================
+   THINKING ROUTE SELECTORS
+   ========================================================= */
+
+function renderRouteChips() {
+
+  const routeHTML =
+    FIELD_ORDER.map(key => {
+
+      const field =
+        FIELDS[key];
+
+      return `
+        <button
+          type="button"
+          class="route-chip ${key === currentField ? "active" : ""}"
+          data-route="${key}"
+          aria-pressed="${key === currentField}"
+        >
+          <span class="route-chip-glyph">${field.glyph}</span>
+          <span>${field.shortLabel || field.label}</span>
+        </button>
+      `;
+
+    }).join("");
+
+  ["#landing-route-chips", "#app-route-chips"]
+    .forEach(selector => {
+
+      const root =
+        $(selector);
+
+      if (root) {
+        root.innerHTML =
+          routeHTML;
+      }
+
+    });
+
+  $$(".route-chip")
+    .forEach(button => {
+
+      button.addEventListener(
+        "click",
+        () => {
+
+          currentField =
+            button.dataset.route;
+
+          if ($("#field-select")) {
+            $("#field-select").value =
+              currentField;
+          }
+
+          applyField();
+          syncRouteChips();
+
+        }
+      );
+
+    });
+
+}
+
+function syncRouteChips() {
+
+  $$(".route-chip")
+    .forEach(button => {
+
+      const active =
+        button.dataset.route ===
+        currentField;
+
+      button.classList.toggle(
+        "active",
+        active
+      );
+
+      button.setAttribute(
+        "aria-pressed",
+        String(active)
+      );
+
+    });
+
+}
+
+renderRouteChips();
+
+/* =========================================================
+   FIELD SELECT
+   ========================================================= */
+
+$("#field-select").innerHTML =
+  FIELD_ORDER.map(key => `
+    <option value="${key}">
+      ${FIELDS[key].label}
+    </option>
+  `).join("");
+
+$("#field-select")
+  .addEventListener(
+    "change",
+    event => {
+
+      currentField =
+        event.target.value;
+
+      applyField();
+
+    }
+  );
+
+function applyField() {
+
+  const field =
+    FIELDS[currentField];
+
+  $("#prompt-input").placeholder =
+    field.placeholder;
+
+  const landingPrompt =
+    $("#landing-prompt");
+
+  if (landingPrompt) {
+    landingPrompt.placeholder =
+      field.placeholder;
+  }
+
+  syncRouteChips();
+
+  $("#seeds").innerHTML =
+    field.seeds.map(seed => `
+      <button
+        type="button"
+        class="seed"
+      >
+        ${escapeHTML(seed)}
+      </button>
+    `).join("");
+
+  $$(".seed")
+    .forEach(seedButton => {
+
+      seedButton.addEventListener(
+        "click",
+        () => {
+
+          $("#prompt-input").value =
+            seedButton.textContent.trim();
+
+          $("#prompt-input").focus();
+
+        }
+      );
+
+    });
+
+}
+
+applyField();
+
+/* =========================================================
+   NAVIGATION
+   ========================================================= */
+
+function updateNav(
+  appVisible
+) {
+
+  if (appVisible) {
+
+    $("#nav-right").innerHTML = `
+      <button
+        type="button"
+        class="btn btn-ghost"
+        id="overview-btn"
+      >
+        ← Overview
+      </button>
+    `;
+
+    $("#overview-btn")
+      .addEventListener(
+        "click",
+        () => showLanding()
+      );
+
+  } else {
+
+    $("#nav-right").innerHTML = `
+      <a
+        href="#how"
+        class="nav-link"
+      >
+        How it works
+      </a>
+
+      <a
+        href="#fields"
+        class="nav-link"
+      >
+        Fields
+      </a>
+
+      <button
+        type="button"
+        class="btn btn-primary prompt-question-btn"
+        id="nav-ask"
+      >
+        Open workspace
+        <span class="arrow">→</span>
+      </button>
+    `;
+
+    $("#nav-ask")
+      .addEventListener(
+        "click",
+        () => showApp(true)
+      );
+
+  }
+
+}
+
+function showLanding() {
+
+  $("#landing").classList.add(
+    "active"
+  );
+
+  $("#app").classList.remove(
+    "active"
+  );
+
+  updateNav(false);
+
+  history.replaceState(
+    null,
+    "",
+    location.pathname +
+    location.search
+  );
+
+  window.scrollTo(
+    0,
+    0
+  );
+
+}
+
+function showApp(
+  focus = false
+) {
+
+  $("#landing").classList.remove(
+    "active"
+  );
+
+  $("#app").classList.add(
+    "active"
+  );
+
+  updateNav(true);
+
+  history.replaceState(
+    null,
+    "",
+    "#ask"
+  );
+
+  window.scrollTo(
+    0,
+    0
+  );
+
+  if (focus) {
+
+    setTimeout(
+      () =>
+        $("#prompt-input").focus(),
+      200
+    );
+
+  }
+
+}
+
+$("#brand")
+  .addEventListener(
+    "click",
+    showLanding
+  );
+
+$("#hero-ask")
+  .addEventListener(
+    "click",
+    () => showApp(true)
+  );
+
+$("#bottom-ask")
+  .addEventListener(
+    "click",
+    () => showApp(true)
+  );
+
+$("#nav-ask")
+  .addEventListener(
+    "click",
+    () => showApp(true)
+  );
+
+/* =========================================================
+   DEPTH
+   ========================================================= */
+
+$$(".depth button")
+  .forEach(button => {
+
+    button.addEventListener(
+      "click",
+      () => {
+
+        currentDepth =
+          button.dataset.depth;
+
+        $$(".depth button")
+          .forEach(item => {
+
+            item.setAttribute(
+              "aria-pressed",
+              String(
+                item === button
+              )
+            );
+
+          });
+
+      }
+    );
+
+  });
+
+
+/* =========================================================
+   QUICK MODEL SELECTORS BELOW THE PROMPT
+   ========================================================= */
+
+const PROVIDER_AVAILABILITY = {
+  chatgpt: true,
+  claude: true,
+  gemini: false,
+  perplexity: true
+};
+
+const QUICK_MODEL_META = {
+  unifyai: {
+    label: "UnifyAI",
+    short: "U",
+    className: "qm-unify"
+  },
+  chatgpt: {
+    label: "ChatGPT",
+    short: "◎",
+    className: "qm-chatgpt"
+  },
+  claude: {
+    label: "Claude",
+    short: "✳",
+    className: "qm-claude"
+  },
+  gemini: {
+    label: "Gemini",
+    short: "✦",
+    className: "qm-gemini"
+  },
+  perplexity: {
+    label: "Perplexity",
+    short: "⌘",
+    className: "qm-perplexity"
+  }
+};
+
+function getQuickModelButtonHTML(model) {
+
+  const meta =
+    QUICK_MODEL_META[model];
+
+  const selected =
+    getSelectedModels()
+      .includes(model);
+
+  const providerAvailable =
+    model === "unifyai" ||
+    PROVIDER_AVAILABILITY[model] !== false;
+
+  return `
+    <button
+      type="button"
+      class="quick-model-btn ${meta.className} ${selected ? "active" : ""} ${providerAvailable ? "" : "provider-unavailable"}"
+      data-quick-model="${model}"
+      aria-pressed="${selected}"
+      aria-disabled="${providerAvailable ? "false" : "true"}"
+      title="${providerAvailable ? "" : `${meta.label} is not configured in Cloudflare yet.`}"
+    >
+      <span class="quick-model-icon">${meta.short}</span>
+      <span>${meta.label}</span>
+      <span class="quick-model-check">${selected ? "✓" : ""}</span>
+    </button>
+  `;
+}
+
+function renderQuickModelSelectors() {
+
+  const html =
+    MODEL_ORDER
+      .map(
+        getQuickModelButtonHTML
+      )
+      .join("");
+
+  [
+    "#landing-model-grid",
+    "#app-model-grid"
+  ].forEach(
+    selector => {
+
+      const root =
+        $(selector);
+
+      if (root) {
+        root.innerHTML =
+          html;
+      }
+
+    }
+  );
+
+  $$(".quick-model-btn")
+    .forEach(
+      button => {
+
+        button.addEventListener(
+          "click",
+          () => {
+
+            const model =
+              button.dataset.quickModel;
+
+            const matchingOption =
+              $(`.model-option[data-model="${model}"]`);
+
+            if (
+              matchingOption
+            ) {
+
+              matchingOption.classList.toggle(
+                "checked"
+              );
+
+              syncSelectedModels();
+
+            }
+
+          }
+        );
+
+      }
+    );
+
+}
+
+function syncQuickModelSelectors() {
+
+  const selected =
+    getSelectedModels();
+
+  $$(".quick-model-btn")
+    .forEach(
+      button => {
+
+        const active =
+          selected.includes(
+            button.dataset.quickModel
+          );
+
+        button.classList.toggle(
+          "active",
+          active
+        );
+
+        button.setAttribute(
+          "aria-pressed",
+          String(active)
+        );
+
+        const check =
+          button.querySelector(
+            ".quick-model-check"
+          );
+
+        if (check) {
+          check.textContent =
+            active ? "✓" : "";
+        }
+
+      }
+    );
+
+}
+
+/* =========================================================
+   MODEL PICKER
+   ========================================================= */
+
+const modelSelect =
+  $("#model-select");
+
+$("#model-select-btn")
+  .addEventListener(
+    "click",
+    event => {
+
+      event.stopPropagation();
+
+      modelSelect.classList.toggle(
+        "open"
+      );
+
+    }
+  );
+
+document.addEventListener(
+  "click",
+  event => {
+
+    if (
+      !modelSelect.contains(
+        event.target
+      )
+    ) {
+
+      modelSelect.classList.remove(
+        "open"
+      );
+
+    }
+
+  }
+);
+
+$$(".model-option")
+  .forEach(option => {
+
+    function toggle() {
+
+      const model =
+        option.dataset.model;
+
+      if (
+        model !== "unifyai" &&
+        PROVIDER_AVAILABILITY[model] === false
+      ) {
+        return;
+      }
+
+      option.classList.toggle(
+        "checked"
+      );
+
+      syncSelectedModels();
+
+    }
+
+    option.addEventListener(
+      "click",
+      toggle
+    );
+
+    option.addEventListener(
+      "keydown",
+      event => {
+
+        if (
+          event.key === "Enter" ||
+          event.key === " "
+        ) {
+
+          event.preventDefault();
+
+          toggle();
+
+        }
+
+      }
+    );
+
+  });
+
+function getSelectedModels() {
+
+  return $$(".model-option.checked")
+    .map(item =>
+      item.dataset.model
+    );
+
+}
+
+function syncSelectedModels() {
+
+  const selected =
+    getSelectedModels();
+
+  $("#model-summary").textContent =
+    selected.length === 5
+      ? "All 5 models"
+      : selected.length
+        ? `${selected.length} ${
+            selected.length === 1
+              ? "model"
+              : "models"
+          }`
+        : "Select models";
+
+  const colors = {
+    unifyai: "#8da5ff",
+    chatgpt: "#57e6b0",
+    claude: "#ffad7d",
+    gemini: "#8baaff",
+    perplexity: "#62dbea"
+  };
+
+  $("#model-swatches").innerHTML =
+    selected.map(model => `
+      <i
+        style="
+          background:${colors[model]};
+          box-shadow:0 0 7px ${colors[model]}
+        "
+      ></i>
+    `).join("");
+
+  syncQuickModelSelectors();
+}
+
+renderQuickModelSelectors();
+syncSelectedModels();
+
+/* =========================================================
+   API
+   ========================================================= */
+
+async function post(
+  path,
+  payload
+) {
+
+  let response;
+  let firstNetworkError = null;
+
+  const url =
+    ENDPOINT + path;
+
+  const body =
+    JSON.stringify(
+      payload
+    );
+
+  try {
+
+    response =
+      await fetch(
+        url,
+        {
+          method: "POST",
+
+          headers: {
+            "Content-Type":
+              "application/json"
+          },
+
+          body
+        }
+      );
+
+  } catch (error) {
+
+    firstNetworkError =
+      error;
+
+    /*
+      Some Cloudflare setups fail the browser's CORS preflight
+      even though the Worker itself is online. Retry using a
+      CORS-safelisted content type, which avoids the preflight.
+      request.json() in the Worker can still parse this JSON body.
+    */
+    try {
+
+      response =
+        await fetch(
+          url,
+          {
+            method: "POST",
+
+            headers: {
+              "Content-Type":
+                "text/plain;charset=UTF-8"
+            },
+
+            body
+          }
+        );
+
+    } catch (fallbackError) {
+
+      console.error(
+        "UnifyAI Worker connection failed:",
+        firstNetworkError,
+        fallbackError
+      );
+
+      throw new Error(
+        "UnifyAI could not reach the Cloudflare Worker. This is a Worker URL, deployment, DNS, or CORS connection issue — not an individual model API-key error."
+      );
+
+    }
+
+  }
+
+  const raw =
+    await response.text();
+
+  let data;
+
+  try {
+
+    data =
+      raw
+        ? JSON.parse(raw)
+        : {};
+
+  } catch {
+
+    throw new Error(
+      `Worker returned invalid JSON (HTTP ${response.status}).`
+    );
+
+  }
+
+  if (
+    !response.ok
+  ) {
+
+    const message =
+      data?.error?.message ||
+      data?.error ||
+      data?.message ||
+      `HTTP ${response.status}`;
+
+    throw new Error(
+      String(message)
+    );
+
+  }
+
+  if (
+    typeof data.text !== "string" ||
+    !data.text.trim()
+  ) {
+
+    throw new Error(
+      "The provider returned no answer text."
+    );
+
+  }
+
+  return data.text.trim();
+
+}
+
+async function askProvider(
+  provider,
+  system,
+  prompt
+) {
+
+  let lastError;
+
+  for (
+    let attempt = 0;
+    attempt < 2;
+    attempt++
+  ) {
+
+    try {
+
+      return await post(
+        "",
+        {
+          provider,
+          system,
+          prompt
+        }
+      );
+
+    } catch (error) {
+
+      lastError =
+        error;
+
+      if (
+        attempt === 0
+      ) {
+
+        await wait(180);
+
+      }
+
+    }
+
+  }
+
+  throw lastError;
+
+}
+
+/* =========================================================
+   ERROR DISPLAY
+   ========================================================= */
+
+function cleanError(
+  model,
+  error
+) {
+
+  const message =
+    String(
+      error?.message ||
+      "Unknown error"
+    );
+
+  const lower =
+    message.toLowerCase();
+
+  if (
+    lower.includes("anthropic_api_key is not set") ||
+    lower.includes("anthropic_api_key2 is not set")
+  ) {
+    return (
+      "Claude is temporarily unavailable. " +
+      "The other selected models can still answer normally."
+    );
+  }
+
+  if (
+    model === "claude"
+  ) {
+
+    if (
+      lower.includes("401") ||
+      lower.includes("api key") ||
+      lower.includes("authentication") ||
+      lower.includes("unauthorized")
+    ) {
+
+      return (
+        "Claude is temporarily unavailable. " +
+        "The other selected models can still answer normally."
+      );
+
+    }
+
+    if (
+      lower.includes("model") &&
+      (
+        lower.includes("invalid") ||
+        lower.includes("not found") ||
+        lower.includes("unsupported")
+      )
+    ) {
+
+      return (
+        "Claude's configured model is unavailable. " +
+        "Update the Anthropic model ID in the Worker."
+      );
+
+    }
+
+    if (
+      lower.includes("429") ||
+      lower.includes("rate limit")
+    ) {
+
+      return (
+        "Claude is temporarily rate-limited. Try again shortly."
+      );
+
+    }
+
+  }
+
+  if (
+    lower.includes("502")
+  ) {
+
+    return (
+      "The Cloudflare Worker received an upstream API error. " +
+      "Check the provider configuration and Worker logs."
+    );
+
+  }
+
+  return message;
+
+}
+
+/* =========================================================
+   STATUS
+   ========================================================= */
+
+function getLiveModel(
+  model
+) {
+
+  return $(
+    `.live-model[data-model="${model}"]`
+  );
+
+}
+
+function resetStatus(
+  selected
+) {
+
+  MODEL_ORDER.forEach(model => {
+
+    const element =
+      getLiveModel(model);
+
+    element.classList.remove(
+      "running",
+      "done",
+      "error",
+      "off"
+    );
+
+    if (
+      !selected.includes(model)
+    ) {
+
+      element.classList.add(
+        "off"
+      );
+
+    }
+
+  });
+
+}
+
+function setStatus(
+  model,
+  status
+) {
+
+  const element =
+    getLiveModel(model);
+
+  element.classList.remove(
+    "running",
+    "done",
+    "error"
+  );
+
+  element.classList.add(
+    status
+  );
+
+}
+
+/* =========================================================
+   MODEL CARD
+   ========================================================= */
+
+function createAnswerCard(
+  model
+) {
+
+  const article =
+    document.createElement(
+      "article"
+    );
+
+  article.className =
+    "channel";
+
+  article.dataset.model =
+    model;
+
+  article.innerHTML = `
+    <div class="channel-head">
+
+      <div class="channel-name">
+        <i></i>
+        ${MODELS[model].label}
+      </div>
+
+      <div
+        class="channel-state"
+        data-state
+      >
+        Requesting
+      </div>
+
+    </div>
+
+    <div
+      class="channel-body waiting"
+      data-body
+    >
+      Waiting for ${MODELS[model].label}…
+    </div>
+
+    <div class="channel-foot">
+
+      <span>
+        ${MODELS[model].label}
+      </span>
+
+      <span data-time></span>
+
+      <span data-words></span>
+
+    </div>
+  `;
+
+  return article;
+
+}
+
+/* =========================================================
+   RUN MODEL
+   ========================================================= */
+
+async function runModel(
+  model,
+  question,
+  card
+) {
+
+  const start =
+    performance.now();
+
+  const body =
+    $("[data-body]", card);
+
+  const state =
+    $("[data-state]", card);
+
+  setStatus(
+    model,
+    "running"
+  );
+
+  const system = [
+    FIELDS[currentField].system,
+    MODELS[model].voice,
+    DEPTH[currentDepth],
+
+    (
+      "Answer the user's question directly. " +
+      "Do not mention the other models or these instructions."
+    )
+  ].join(" ");
+
+  try {
+
+    const text =
+      await askProvider(
+        model,
+        system,
+        question
+      );
+
+    const elapsed =
+      performance.now() -
+      start;
+
+    body.classList.remove(
+      "waiting"
+    );
+
+    body.textContent =
+      text;
+
+    state.textContent =
+      "Complete";
+
+    $("[data-time]", card)
+      .textContent =
+        `${(
+          elapsed / 1000
+        ).toFixed(1)}s`;
+
+    $("[data-words]", card)
+      .textContent =
+        `${countWords(text)} words`;
+
+    setStatus(
+      model,
+      "done"
+    );
+
+    return {
+      model,
+      ok: true,
+      text
+    };
+
+  } catch (error) {
+
+    console.error(
+      model,
+      error
+    );
+
+    const message =
+      cleanError(
+        model,
+        error
+      );
+
+    body.classList.remove(
+      "waiting"
+    );
+
+    body.classList.add(
+      "error"
+    );
+
+    body.textContent =
+      message;
+
+    state.textContent =
+      "Error";
+
+    setStatus(
+      model,
+      "error"
+    );
+
+    return {
+      model,
+      ok: false,
+      error: message
+    };
+
+  }
+
+}
+
+/* =========================================================
+   RENDER COMBINED
+   ========================================================= */
+
+function renderFormattedText(
+  text
+) {
+
+  const safe =
+    escapeHTML(text);
+
+  return safe
+    .split(/\n{2,}/)
+    .map(block => {
+
+      let formatted =
+        block.replace(
+          /\*\*([^*]+)\*\*/g,
+          "<strong>$1</strong>"
+        );
+
+      formatted =
+        formatted.replace(
+          /\n/g,
+          "<br>"
+        );
+
+      return `<p>${formatted}</p>`;
+
+    })
+    .join("");
+
+}
+
+/* =========================================================
+   CONSOLIDATE
+   ========================================================= */
+
+async function consolidate(
+  question,
+  results
+) {
+
+  const successful =
+    results.filter(
+      item =>
+        item.ok
+    );
+
+  if (
+    !successful.length
+  ) {
+
+    const networkFailure =
+      results.every(
+        result =>
+          !result.ok &&
+          /could not reach its AI service|could not connect to the cloudflare worker/i.test(
+            String(result.error || "")
+          )
+      );
+
+    $("#individual-results")
+      .classList.remove(
+        "waiting-for-unifyai"
+      );
+
+    $("#individual-results")
+      .classList.toggle(
+        "connection-failure",
+        networkFailure
+      );
+
+    if (networkFailure) {
+
+      $("#channels").innerHTML = `
+        <div class="connection-error-card">
+          <div class="connection-error-icon">!</div>
+          <div>
+            <strong>AI service connection unavailable</strong>
+            <p>
+              UnifyAI cannot reach the Cloudflare Worker right now.
+              Your prompt and selections are still here. Check that the UnifyAI Worker is deployed and online, then try again.
+            </p>
+          </div>
+        </div>
+      `;
+
+      showNotice(
+        "AI service connection unavailable. Check the Cloudflare Worker and try again."
+      );
+
+    } else {
+
+      showNotice(
+        "The selected AI models did not return a response. Check the provider configuration and try again."
+      );
+
+    }
+
+    if (unifyEnabled) {
+
+      setLive(
+        "unifyai",
+        "error"
+      );
+
+      setCombinedError(
+        networkFailure
+          ? "UnifyAI cannot consolidate until the AI service connection is restored."
+          : "UnifyAI could not consolidate because no provider returned a successful response."
+      );
+
+    }
+
+    sendButton.disabled =
+      false;
+
+    sendButton.innerHTML = `
+      Prompt the Models
+      <span class="arrow">→</span>
+    `;
+
+    running =
+      false;
+
+    return;
+  }
+
+  const box =
+    $("#combined");
+
+  box.classList.add(
+    "show"
+  );
+
+  $("#copy-btn").hidden =
+    true;
+
+  $("#combined-body").innerHTML = `
+    <p style="color:#aebfff!important">
+      Combining responses…
+    </p>
+  `;
+
+  const answers =
+    successful
+      .map(
+        (item, index) =>
+          `Answer ${index + 1}:\n${item.text}`
+      )
+      .join("\n\n---\n\n");
+
+  const system =
+    (
+      "Create one high-quality consolidated answer from several independent " +
+      "responses to the same question. " +
+
+      "Put the direct answer first. Keep the response concise and screen-friendly, " +
+      "normally about 180 to 300 words unless the user's question clearly requires more detail. " +
+
+      "Use short headings only when they genuinely help, such as " +
+      "**Where they agree**, **Where they differ**, and **Consolidated answer**. " +
+
+      "Do not name the individual source models. " +
+      "Avoid repetition and focus tightly on answering the original question."
+    );
+
+  try {
+
+    const text =
+      await post(
+        "/consolidate",
+        {
+          system,
+
+          prompt:
+            `Original question:\n${question}\n\n` +
+            `Independent responses:\n${answers}`
+        }
+      );
+
+    $("#combined-body").innerHTML =
+      renderFormattedText(
+        text
+      );
+
+    setStatus(
+      "unifyai",
+      "done"
+    );
+
+    $("#combined-meta").textContent =
+      `${successful.length} successful models · ${countWords(text)} words`;
+
+    if (
+      typeof window.__saveUnifyAIHistory === "function"
+    ) {
+      window.__saveUnifyAIHistory(
+        $("#prompt-input")?.value || "",
+        text
+      );
+    }
+
+    $("#individual-results")
+      .classList.remove(
+        "waiting-for-unifyai"
+      );
+
+    requestAnimationFrame(
+      () => {
+        box.scrollIntoView({
+          behavior: "smooth",
+          block: "start"
+        });
+      }
+    );
+
+    const copyButton =
+      $("#copy-btn");
+
+    copyButton.hidden =
+      false;
+
+    copyButton.onclick =
+      async () => {
+
+        await navigator.clipboard.writeText(
+          text
+        );
+
+        copyButton.textContent =
+          "Copied";
+
+        setTimeout(
+          () => {
+            copyButton.textContent =
+              "Copy answer";
+          },
+          1300
+        );
+
+      };
+
+    return true;
+
+  } catch (error) {
+
+    $("#combined-body").innerHTML = `
+      <p>
+        The individual answers completed, but the combined
+        response failed.
+      </p>
+
+      <p>
+        <strong>Error:</strong>
+        ${escapeHTML(
+          cleanError(
+            "combined",
+            error
+          )
+        )}
+      </p>
+    `;
+
+    $("#combined-meta").textContent =
+      "Individual answers are still available";
+
+    $("#individual-results")
+      .classList.remove(
+        "waiting-for-unifyai"
+      );
+
+    setStatus(
+      "unifyai",
+      "error"
+    );
+
+    requestAnimationFrame(
+      () => {
+        box.scrollIntoView({
+          behavior: "smooth",
+          block: "start"
+        });
+      }
+    );
+
+    return false;
+
+  }
+
+}
+
+/* =========================================================
+   RUN
+   ========================================================= */
+
+const sendButton =
+  $("#send-btn");
+
+const notice =
+  $("#notice");
+
+function showNotice(
+  message
+) {
+
+  notice.textContent =
+    message;
+
+  notice.classList.add(
+    "show"
+  );
+
+}
+
+function hideNotice() {
+
+  notice.classList.remove(
+    "show"
+  );
+
+  notice.textContent =
+    "";
+
+}
+
+async function run() {
+
+  if (running) {
+    return;
+  }
+
+  hideNotice();
+
+  const question =
+    $("#prompt-input")
+      .value
+      .trim();
+
+  const selected =
+    getSelectedModels();
+
+  const unifyEnabled =
+    selected.includes(
+      "unifyai"
+    );
+
+  const providerSelected =
+    selected.filter(
+      model =>
+        model !== "unifyai"
+    );
+
+  if (!question) {
+
+    showNotice(
+      "Enter a question first."
+    );
+
+    $("#prompt-input").focus();
+
+    return;
+  }
+
+  if (
+    providerSelected.length === 0
+  ) {
+
+    if (
+      unifyEnabled
+    ) {
+
+      providerSelected.push(
+        ...["chatgpt", "claude", "gemini", "perplexity"]
+          .filter(model =>
+            PROVIDER_AVAILABILITY[model] !== false
+          )
+      );
+
+    } else {
+
+      showNotice(
+        "Select at least one AI model."
+      );
+
+      return;
+
+    }
+
+  }
+
+  running =
+    true;
+
+  $(".panel").classList.add(
+    "compact-after-submit"
+  );
+
+  sendButton.disabled =
+    true;
+
+  sendButton.innerHTML =
+    "Prompting models…";
+
+  $("#channels").innerHTML =
+    "";
+
+  if (
+    unifyEnabled
+  ) {
+
+    $("#individual-results")
+      .classList.add(
+        "waiting-for-unifyai"
+      );
+
+    $("#combined")
+      .classList.add(
+        "show"
+      );
+
+    $("#copy-btn").hidden =
+      true;
+
+    $("#combined-meta").textContent =
+      "Waiting for the selected AI models";
+
+    $("#combined-body").innerHTML = `
+      <p class="unify-loading">
+        UnifyAI is comparing the selected AI responses and preparing your consolidated answer…
+      </p>
+    `;
+
+  } else {
+
+    $("#individual-results")
+      .classList.remove(
+        "waiting-for-unifyai"
+      );
+
+    $("#combined")
+      .classList.remove(
+        "show"
+      );
+
+  }
+
+  $("#live-status")
+    .classList.add(
+      "show"
+    );
+
+  $("#app-footer-status")
+    .textContent =
+      "Running";
+  resetStatus(
+    selected
+  );
+
+  if (
+    unifyEnabled
+  ) {
+    setStatus(
+      "unifyai",
+      "running"
+    );
+  }
+
+  const cards = {};
+
+  providerSelected.forEach(model => {
+
+    cards[model] =
+      createAnswerCard(
+        model
+      );
+
+    $("#channels")
+      .appendChild(
+        cards[model]
+      );
+
+  });
+
+  let complete =
+    0;
+
+  let failed =
+    0;
+
+  function updateReadout() {
+
+    $("#live-read").innerHTML =
+      `Complete <strong>${complete}/${providerSelected.length}</strong>` +
+      (
+        failed
+          ? ` · Errors <strong>${failed}</strong>`
+          : ""
+      );
+
+  }
+
+  updateReadout();
+
+  const results =
+    await Promise.all(
+
+      providerSelected.map(
+        async (
+          model,
+          index
+        ) => {
+
+          await wait(0);
+
+          const result =
+            await runModel(
+              model,
+              question,
+              cards[model]
+            );
+
+          if (
+            result.ok
+          ) {
+
+            complete++;
+
+          } else {
+
+            failed++;
+
+          }
+
+          updateReadout();
+
+          return result;
+
+        }
+      )
+
+    );
+
+  const successful =
+    results.filter(
+      result =>
+        result.ok
+    );
+
+  if (
+    successful.length
+  ) {
+
+    if (
+      unifyEnabled
+    ) {
+
+      await consolidate(
+        question,
+        results
+      );
+
+    } else {
+
+      $("#individual-results")
+        .classList.remove(
+          "waiting-for-unifyai"
+        );
+
+    }
+
+  } else {
+
+    $("#individual-results")
+      .classList.remove(
+        "waiting-for-unifyai"
+      );
+
+    if (
+      unifyEnabled
+    ) {
+      setStatus(
+        "unifyai",
+        "error"
+      );
+    }
+
+    const errors =
+      results
+        .map(result =>
+          String(
+            result.error || ""
+          )
+        )
+        .filter(Boolean);
+
+    const workerConnectionFailure =
+      errors.length > 0 &&
+      errors.every(error =>
+        /could not reach the cloudflare worker|worker url|deployment|dns|cors connection/i.test(
+          error
+        )
+      );
+
+    showNotice(
+      workerConnectionFailure
+        ? "Cloudflare Worker connection failed. Check the Worker deployment/URL or CORS configuration."
+        : "The selected AI providers returned errors. Open the individual responses to see which provider needs attention."
+    );
+
+  }
+
+  $("#app-footer-status")
+    .textContent =
+      `${successful.length}/${providerSelected.length} provider models completed`;
+
+  sendButton.disabled =
+    false;
+
+  sendButton.innerHTML = `
+    Prompt the Models
+    <span class="arrow">→</span>
+  `;
+
+  running =
+    false;
+
+}
+
+/* =========================================================
+   EVENTS
+   ========================================================= */
+
+sendButton.addEventListener(
+  "click",
+  () => {
+
+    run().catch(
+      error => {
+
+        console.error(
+          "UnifyAI run failed:",
+          error
+        );
+
+        showNotice(
+          error?.message ||
+          "Something went wrong while prompting the models."
+        );
+
+        sendButton.disabled =
+          false;
+
+        sendButton.innerHTML = `
+          Prompt the Models
+          <span class="arrow">→</span>
+        `;
+
+        running =
+          false;
+
+      }
+    );
+
+  }
+);
+
+$("#prompt-input")
+  .addEventListener(
+    "keydown",
+    event => {
+
+      if (
+        (
+          event.ctrlKey ||
+          event.metaKey
+        ) &&
+        event.key === "Enter"
+      ) {
+
+        event.preventDefault();
+
+        run();
+
+      }
+
+    }
+  );
+
+
+/* =========================================================
+   PROVIDER HEALTH SYNC
+   ========================================================= */
+
+async function syncProviderAvailabilityFromWorker() {
+
+  try {
+
+    const response =
+      await fetch(
+        ENDPOINT + "/health",
+        {
+          method: "GET",
+          cache: "no-store"
+        }
+      );
+
+    if (!response.ok) {
+      return;
+    }
+
+    const data =
+      await response.json();
+
+    const workerModels =
+      data?.models || {};
+
+    ["chatgpt", "claude", "gemini", "perplexity"]
+      .forEach(model => {
+
+        const configured =
+          workerModels?.[model]?.configured === true;
+
+        PROVIDER_AVAILABILITY[model] =
+          configured;
+
+        const option =
+          $(`.model-option[data-model="${model}"]`);
+
+        if (option) {
+
+          option.classList.toggle(
+            "provider-unavailable",
+            !configured
+          );
+
+          option.setAttribute(
+            "aria-disabled",
+            configured ? "false" : "true"
+          );
+
+          option.title =
+            configured
+              ? ""
+              : `${MODELS[model].label} is not configured in the Cloudflare Worker yet.`;
+
+          if (!configured) {
+            option.classList.remove(
+              "checked"
+            );
+          }
+
+        }
+
+      });
+
+    syncSelectedModels();
+    renderQuickModelSelectors();
+
+  } catch (error) {
+
+    console.warn(
+      "Could not read Worker health status:",
+      error
+    );
+
+  }
+
+}
+
+
+/* =========================================================
+   START
+   ========================================================= */
+
+syncProviderAvailabilityFromWorker();
+
+if (
+  location.hash === "#ask"
+) {
+
+  showApp(false);
+
+} else {
+
+  updateNav(false);
+
+}
+
+/* =========================================================
+   SELECT / UNSELECT MODELS + CHAT HISTORY
+   ========================================================= */
+
+(function () {
+
+  const HISTORY_KEY =
+    "unifyai-chat-history-v1";
+
+  function allModelOptions() {
+    return $$(".model-option");
+  }
+
+  function setOptionState(
+    option,
+    enabled
+  ) {
+
+    const model =
+      option.dataset.model;
+
+    const allowed =
+      model === "unifyai" ||
+      PROVIDER_AVAILABILITY[model] !== false;
+
+    option.classList.toggle(
+      "checked",
+      Boolean(enabled && allowed)
+    );
+
+  }
+
+  $("#select-all-models")
+    ?.addEventListener(
+      "click",
+      () => {
+
+        allModelOptions()
+          .forEach(
+            option =>
+              setOptionState(
+                option,
+                true
+              )
+          );
+
+        syncSelectedModels();
+
+      }
+    );
+
+  $("#clear-models")
+    ?.addEventListener(
+      "click",
+      () => {
+
+        allModelOptions()
+          .forEach(
+            option =>
+              setOptionState(
+                option,
+                false
+              )
+          );
+
+        syncSelectedModels();
+
+      }
+    );
+
+  function getHistory() {
+
+    try {
+
+      const raw =
+        localStorage.getItem(
+          HISTORY_KEY
+        );
+
+      const parsed =
+        raw
+          ? JSON.parse(raw)
+          : [];
+
+      return Array.isArray(parsed)
+        ? parsed
+        : [];
+
+    } catch {
+
+      return [];
+
+    }
+
+  }
+
+  function saveHistory(
+    items
+  ) {
+
+    try {
+
+      localStorage.setItem(
+        HISTORY_KEY,
+        JSON.stringify(
+          items.slice(
+            0,
+            50
+          )
+        )
+      );
+
+    } catch {}
+
+  }
+
+  function renderHistory() {
+
+    const list =
+      $("#chat-history-list");
+
+    if (!list) {
+      return;
+    }
+
+    const items =
+      getHistory();
+
+    list.innerHTML =
+      "";
+
+    if (
+      !items.length
+    ) {
+
+      list.innerHTML = `
+        <div class="history-empty">
+          No saved chats yet.
+        </div>
+      `;
+
+      return;
+
+    }
+
+    items.forEach(
+      item => {
+
+        const button =
+          document.createElement(
+            "button"
+          );
+
+        button.type =
+          "button";
+
+        button.className =
+          "history-item";
+
+        const title =
+          document.createElement(
+            "div"
+          );
+
+        title.className =
+          "history-item-title";
+
+        title.textContent =
+          item.prompt ||
+          "Untitled chat";
+
+        const meta =
+          document.createElement(
+            "div"
+          );
+
+        meta.className =
+          "history-item-meta";
+
+        meta.textContent =
+          item.time || "";
+
+        button.append(
+          title,
+          meta
+        );
+
+        button.addEventListener(
+          "click",
+          () => {
+
+            const input =
+              $("#prompt-input");
+
+            if (
+              input
+            ) {
+
+              input.value =
+                item.prompt || "";
+
+              input.dispatchEvent(
+                new Event(
+                  "input",
+                  {
+                    bubbles:
+                      true
+                  }
+                )
+              );
+
+            }
+
+            if (
+              item.answer
+            ) {
+
+              $("#combined")
+                ?.classList.add(
+                  "show"
+                );
+
+              $("#combined-body").innerHTML =
+                renderFormattedText(
+                  item.answer
+                );
+
+              $("#combined-meta").textContent =
+                "Loaded from chat history";
+
+              $("#copy-btn").hidden =
+                false;
+
+              requestAnimationFrame(
+                () => {
+
+                  $("#combined")
+                    ?.scrollIntoView({
+                      behavior:
+                        "smooth",
+
+                      block:
+                        "start"
+                    });
+
+                }
+              );
+
+            }
+
+            closeHistory();
+
+          }
+        );
+
+        list.appendChild(
+          button
+        );
+
+      }
+    );
+
+  }
+
+  function openHistory() {
+
+    const drawer =
+      $("#chat-history-drawer");
+
+    const backdrop =
+      $("#history-backdrop");
+
+    drawer?.classList.add(
+      "open"
+    );
+
+    drawer?.setAttribute(
+      "aria-hidden",
+      "false"
+    );
+
+    $("#chat-history-btn")
+      ?.setAttribute(
+        "aria-expanded",
+        "true"
+      );
+
+    if (
+      backdrop
+    ) {
+      backdrop.hidden =
+        false;
+    }
+
+    renderHistory();
+
+  }
+
+  function closeHistory() {
+
+    const drawer =
+      $("#chat-history-drawer");
+
+    const backdrop =
+      $("#history-backdrop");
+
+    drawer?.classList.remove(
+      "open"
+    );
+
+    drawer?.setAttribute(
+      "aria-hidden",
+      "true"
+    );
+
+    $("#chat-history-btn")
+      ?.setAttribute(
+        "aria-expanded",
+        "false"
+      );
+
+    if (
+      backdrop
+    ) {
+      backdrop.hidden =
+        true;
+    }
+
+  }
+
+  $("#chat-history-btn")
+    ?.addEventListener(
+      "click",
+      openHistory
+    );
+
+  $("#history-close")
+    ?.addEventListener(
+      "click",
+      closeHistory
+    );
+
+  $("#history-backdrop")
+    ?.addEventListener(
+      "click",
+      closeHistory
+    );
+
+  $("#clear-chat-history")
+    ?.addEventListener(
+      "click",
+      () => {
+
+        saveHistory(
+          []
+        );
+
+        renderHistory();
+
+      }
+    );
+
+  document.addEventListener(
+    "keydown",
+    event => {
+
+      if (
+        event.key ===
+        "Escape"
+      ) {
+        closeHistory();
+      }
+
+    }
+  );
+
+  window.__saveUnifyAIHistory =
+    function (
+      prompt,
+      answer
+    ) {
+
+      if (
+        !prompt ||
+        !answer
+      ) {
+        return;
+      }
+
+      const items =
+        getHistory();
+
+      items.unshift({
+        prompt:
+          String(prompt)
+            .trim()
+            .slice(
+              0,
+              180
+            ),
+
+        answer:
+          String(answer)
+            .trim(),
+
+        time:
+          new Date()
+            .toLocaleString()
+      });
+
+      saveHistory(
+        items
+      );
+
+    };
+
+})();
+
+</script>
+
+<script>
+
+/* ============================================================
+   LANDING PROMPT -> WORKSPACE
+   ============================================================ */
+
+(function () {
+
+  const landingPrompt =
+    document.getElementById(
+      "landing-prompt"
+    );
+
+  const landingSubmit =
+    document.getElementById(
+      "landing-submit"
+    );
+
+  function openLandingPrompt() {
+
+    const value =
+      landingPrompt?.value
+        ?.trim() || "";
+
+    if (
+      typeof showApp ===
+      "function"
+    ) {
+
+      showApp();
+
+    } else {
+
+      document.getElementById(
+        "landing"
+      )?.classList.remove(
+        "active"
+      );
+
+      document.getElementById(
+        "app"
+      )?.classList.add(
+        "active"
+      );
+
+      window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+      });
+
+    }
+
+    const promptInput =
+      document.getElementById(
+        "prompt-input"
+      );
+
+    if (
+      promptInput &&
+      value
+    ) {
+
+      promptInput.value =
+        value;
+
+      promptInput.dispatchEvent(
+        new Event(
+          "input",
+          {
+            bubbles: true
+          }
+        )
+      );
+
+    }
+
+    setTimeout(
+      () => {
+        promptInput?.focus();
+      },
+      80
+    );
+
+  }
+
+  landingSubmit
+    ?.addEventListener(
+      "click",
+      openLandingPrompt
+    );
+
+  landingPrompt
+    ?.addEventListener(
+      "keydown",
+      event => {
+
+        if (
+          event.key ===
+            "Enter" &&
+          !event.shiftKey
+        ) {
+
+          event.preventDefault();
+          openLandingPrompt();
+
+        }
+
+      }
+    );
+
+})();
+
+</script>
+</body>
+</html>
