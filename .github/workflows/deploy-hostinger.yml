@@ -5,11 +5,10 @@ on:
 
 jobs:
   deploy:
-    name: Update Hostinger index.html
     runs-on: ubuntu-latest
 
     steps:
-      - name: Get latest UnifyAI code
+      - name: Checkout repository
         uses: actions/checkout@v4
 
       - name: Upload index.html to Hostinger
@@ -18,6 +17,7 @@ jobs:
           host: ${{ secrets.HOSTINGER_HOST }}
           username: ${{ secrets.HOSTINGER_USER }}
           password: ${{ secrets.HOSTINGER_PASSWORD }}
+          port: 65002
           source: "index.html"
           target: "public_html/"
           overwrite: true
